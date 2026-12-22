@@ -442,10 +442,11 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{display:flex;justify-content:center;align-items:center;gap:64px;background:#e4e4e7;color:#1d1c1c;font:15px/22px Inter,-apple-system,system-ui,sans-serif}
-.panel{width:340px;display:flex;flex-direction:column;gap:20px}
+.panel{width:340px;display:flex;flex-flow:row wrap;gap:12px 8px;max-height:100vh;overflow:auto}
+.panel>:not(button){width:100%}
 .panel h1{margin:0;font-size:22px;line-height:28px}.panel h2{margin:0 0 6px;font-size:13px;line-height:18px;color:#1d1c1c99;font-weight:500}.panel p{margin:0}
-.panel a{display:block;padding:10px 14px;border-radius:12px;color:inherit;text-decoration:none}.panel a:hover{background:#ffffff80}.panel nav h2:not(:first-child){margin-top:14px}.panel a[aria-current]{background:#fff;font-weight:600}
-.panel button{align-self:flex-start;padding:10px 16px;border:0;border-radius:12px;background:#1d1c1c;color:#fff;font:inherit;cursor:pointer}
+.panel a{display:block;padding:5px 14px;border-radius:12px;color:inherit;text-decoration:none}.panel a:hover{background:#ffffff80}.panel nav h2:not(:first-child){margin-top:14px}.panel a[aria-current]{background:#fff;font-weight:600}
+.panel button{padding:8px 14px;border:0;border-radius:12px;background:#1d1c1c;color:#fff;font:inherit;cursor:pointer}
 .panel .is-note{min-height:44px;color:#b3261e}
 .phone{position:relative;width:375px;height:812px;flex:none;overflow:hidden;border-radius:30px;background:#f7f6f6;box-shadow:0 0 0 9px #1d1c1c,0 24px 60px #0003;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .phone .view{position:absolute;inset:0;overflow:hidden;background:var(--background-base-primary);color:var(--text-base-primary)}
