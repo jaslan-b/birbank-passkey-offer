@@ -935,10 +935,10 @@ window.Proto={start(cfg){
   });
   const prepare=id=>{const f=cfg.sheets?.[id],html=typeof f==='function'?f(lang):f;if(html)setTimeout(()=>{if(top().id===id&&!layer&&ready?.html!==html){ready?.remove();ready=build(html)}},420)};
   const api={
-    get lang(){return lang},
+    get lang(){return lang}, get screens(){return Object.keys(cfg.screens)}, get first(){return cfg.first},
     pick:i=>pick(i),
     get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=t},
-    // reset: назад вернуться нельзя; replace: заменить экран без анимации (вкладки, ошибка)
+    // reset: прошлые экраны стираются, «назад» ведёт туда, что указано в backTo; replace: заменить экран без анимации (вкладки, ошибка)
     go(id,{reset=false,replace=false}={}){
       const old=top(),now=make(id);
       if(replace){stack[stack.length-1]=now;if(device())now.el.querySelector('.sys-input')?.focus({preventScroll:true});old.el.remove();return shown()}
@@ -948,7 +948,11 @@ window.Proto={start(cfg){
       if(device()){const i=now.el.querySelector('.sys-input,[autocomplete="one-time-code"]');i?i.focus({preventScroll:true}):document.activeElement?.blur()}
     },
     back(){
-      if(stack.length<2)return api.note('Это первый экран сценария.');
+      if(stack.length<2){
+        const t=cfg.backTo?.[top().id],to=typeof t==='function'?t(state):t;
+        if(!to)return api.note(top().id===cfg.first?'Это первый экран сценария.':'Для «назад» на этом экране не указан backTo.');
+        stack.unshift(make(to));
+      }
       document.activeElement?.blur();const old=stack.pop();slide(top().el,old.el,true,()=>old.el.remove());shown();
     },
     // системные окна iOS из native-ds; ответ приходит, когда пользователь нажал кнопку
@@ -1155,9 +1159,10 @@ const offer = l => BB.parts.sheet({
 
 // Шторка поверх экрана SMS. Любой ответ ведёт дальше, к «Это вы?»
 async function offerPasskey(p) {
-  p.state.offer = 'later';
   await wait(250); // последняя цифра успевает появиться до шторки
   if (p.screen !== 'otp') return;
+  if (p.state.offer === 'saved') return p.go('person', { reset: true }); // вернулся назад с уже сохранённым passkey
+  p.state.offer = 'later';
   if (await p.show(offer(p.lang)) === 'ok') {
     p.state.offer = 'cancel';
     // окно iOS всегда на английском: азербайджанского языка в iOS нет
@@ -1224,13 +1229,15 @@ Proto.start({
     'wrong-code': { name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
     blocked: { name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } }
   },
+  // «назад» там, где прошлые экраны стёрты; как в согласованном прототипе: со входа — к номеру, внутри SİMA — на шаг назад
+  backTo: { otp: 'number', blocked: 'number', person: 'number', fin: 'person', consent: s => s.other ? 'fin' : 'person', tips: 'consent', imza: 'consent', imzaFace: 'imza', imzaDone: 'number', passcode: 'number' },
   themes: true, langs: ['az', 'en'],
   // где переключателям не мешают кнопки шапки; у SİMA язык слева от логотипов, тема справа
   themeAt: { number: 'right:64px', home: 'top:99px;right:calc(50% - 64px)', bir: 'top:99px;right:calc(50% - 64px);--sw:#ffffff80', camera: false,
     ...Object.fromEntries(['consent', 'tips', 'imza', 'imzaFace', 'imzaDone'].map(k => [k, 'top:52px;left:56px'])) },
   sheets: { otp: offer, consent: tips }, // собираются заранее, пока человек на этом экране
   screens: {
-    number: (s, lang) => BB.screen('number', { lang }),
+    number: (s, lang) => BB.screen('number', { lang, value: s.phone }),
     otp: (s, lang) => BB.screen('otp', { lang, desc: T[lang].otp(mask(s.phone)), error: s.attempts < 3 && T[lang].left(s.attempts) }),
     blocked: (s, lang) => BB.screen('blocked', { lang }),
     person: (s, lang) => BB.screen('new-phone', { lang }),
@@ -1251,7 +1258,7 @@ Proto.start({
     number: { '.bb-btn:not(.bb-btn--ghost)': p => {
       const v = p.q('.bb-field input').value;
       if (v.length < 13) return p.note('Введите номер целиком: 9 цифр после +994.');
-      p.state.phone = v; p.go('otp');
+      p.state.phone = v; p.go(p.state.attempts ? 'otp' : 'blocked');
     } },
     person: {
       '.bb-actions .bb-btn--ghost': p => { Object.assign(p.state, { fin: '', finError: '', birth: '', birthError: '', active: 'fin' }); p.go('fin'); },
@@ -1263,6 +1270,10 @@ Proto.start({
       '.bb-btn': checkFin
     },
     consent: { '.bb-btn': startCheck },
+    imza: { '[aria-label="Назад"]': p => {
+      const again = p.state.code; p.state.code = p.state.codeError = '';
+      again ? p.go('imza', { replace: true }) : p.back();
+    } },
     imzaFace: {
       '.bb-btn--ghost': p => p.go('imzaDone', { reset: true }),
       '.bb-btn': async p => { p.q('.bb-btn').classList.add('is-loading'); await p.faceId(); p.go('imzaDone', { reset: true }); }
@@ -1296,7 +1307,7 @@ Proto.start({
     }
   },
   next: (id, s, l) => ({
-    number: `На телефоне нет passkey, поэтому кнопки «Войти с passkey» нет. После «${T[l].go}» придёт код из SMS.`,
+    number: s.offer === 'saved' ? 'Passkey уже сохранён, поэтому после кода шторки не будет.' : `На телефоне нет passkey, поэтому кнопки «Войти с passkey» нет. После «${T[l].go}» придёт код из SMS.`,
     otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
     blocked: 'Дальше только звонок на 196.',
     person: `«${T[l].yes}…» — создание подписи SİMA İmza. «${T[l].no}…» — ввод своего FIN и даты рождения. ` + passkeyNote(s),
