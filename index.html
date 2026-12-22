@@ -1173,7 +1173,7 @@ async function offerPasskey(p) {
   if (await p.show(offer(p.lang)) === 'ok') {
     p.state.offer = 'cancel';
     // окно iOS всегда на английском: азербайджанского языка в iOS нет
-    const answer = await p.passkeySheet({ title: 'Save a passkey for birid.az?', text: 'A passkey for “Khalida M.” will be saved in iCloud Keychain and available on all your devices.', button: 'Continue' });
+    const answer = await p.passkeySheet({ title: 'Save a passkey for birid.az?', text: 'A passkey for “Farid M.” will be saved in iCloud Keychain and available on all your devices.', button: 'Continue' });
     if (answer === 'ok') { await p.faceId(); p.state.offer = 'saved'; }
   }
   p.go('person', { reset: true });
@@ -1219,7 +1219,7 @@ function clear(p, n) {
 
 const passkeyNote = s => ({
   saved: s.other
-    ? 'Следующий вход: открытый вопрос. Passkey сохранён до «Это вы?» и привязан к Khalida, а вошёл другой человек.'
+    ? 'Следующий вход: открытый вопрос. Passkey сохранён до «Это вы?» и привязан к Farid, а вошёл другой человек.'
     : 'Следующий вход: по passkey, без номера и SMS.',
   cancel: 'Passkey не создан. Следующий вход: по номеру и SMS, после кода шторка появится снова.',
   later: 'Passkey не создан. Следующий вход: по номеру и SMS, после кода шторка появится снова.'
@@ -1247,7 +1247,8 @@ Proto.start({
     number: (s, lang) => BB.screen('number', { lang, value: s.phone }),
     otp: (s, lang) => BB.screen('otp', { lang, desc: T[lang].otp(mask(s.phone)), error: s.attempts < 3 && T[lang].left(s.attempts) }),
     blocked: (s, lang) => BB.screen('blocked', { lang }),
-    person: (s, lang) => BB.screen('new-phone', { lang }),
+    // в Figma на этом экране Khalida, в прототипе — Farid
+    person: (s, lang) => BB.screen('new-phone', { lang }).replaceAll('Khalida', 'Farid'),
     fin: (s, lang) => BB.screen('fin', { lang, value: s.fin, error: T[lang][s.finError], birth: s.birth, birthError: T[lang][s.birthError], active: s.active }),
     consent: (s, lang) => BB.screen('sima-start', { lang }).replace('<button class="bb-btn ', '<button disabled class="bb-btn '),
     tips: (s, lang) => BB.screen('sima-tips', { lang, sheet: false }),
@@ -1318,7 +1319,7 @@ Proto.start({
     otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
     blocked: 'Дальше только звонок на 196.',
     person: `«${T[l].yes}…» — создание подписи SİMA İmza. «${T[l].no}…» — ввод своего FIN и даты рождения. ` + passkeyNote(s),
-    fin: 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.offer === 'saved' ? 'Passkey остался у Khalida: что с ним делать, не решено.' : ''),
+    fin: 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.offer === 'saved' ? 'Passkey остался у Farid: что с ним делать, не решено.' : ''),
     consent: `Отметьте согласие, тогда «${T[l].go}» станет доступна.`,
     tips: `«${T[l].start}» откроет проверку лица.`, camera: 'Имитация: камера не включается.',
     imza: 'Код подписи вводится дважды.', imzaFace: 'Обе кнопки ведут дальше.', imzaDone: 'Дальше код входа в Birbank.',
