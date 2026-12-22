@@ -19,7 +19,8 @@
 .ios-face__bezel{display:grid;place-items:center;width:151px;height:151px;border-radius:40px;background:#000;box-shadow:0 12px 74px #00000038;animation:ios-pop .22s ease-out}
 .ios-face__bezel>*{display:block}
 .ios-dim{position:absolute;z-index:30;inset:0;display:grid;place-items:center;background:#0003;font-family:var(--ios-font);letter-spacing:0;color:var(--ios-text);animation:ios-fade .2s}
-.ios-dim--sheet{place-items:end stretch;padding:6px;animation:ios-fade var(--sheet-in,.5s) ease both}
+.ios-dim--sheet{place-items:end stretch;padding:6px;background:none;animation:none}
+.ios-dim__back{position:absolute;inset:0;background:#0003}
 .ios-alert,.ios-sheet{background:var(--ios-glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 0 0 .5px var(--ios-edge),0 8px 48px var(--ios-shadow)}
 .ios-alert{width:300px;padding:22px 14px 14px;border-radius:34px;animation:ios-pop .22s ease-out}
 .ios-alert b,.ios-sheet b{display:block;font-size:17px;line-height:22px;font-weight:590}.ios-alert b,.ios-alert p{margin:0 8px}
@@ -28,7 +29,7 @@
 .ios-dim .ios-btn{height:48px;width:100%;margin:0;padding:0 12px;border:0;border-radius:100px;background:var(--ios-fill);color:var(--ios-text);font:590 17px/22px var(--ios-font);letter-spacing:0;cursor:pointer}
 .ios-dim .ios-btn.is-default{background:var(--ios-blue);color:#fff}.ios-dim .ios-btn.is-destructive{color:var(--ios-red)}.ios-dim .ios-btn.is-clear{background:none;color:var(--ios-blue)}
 .ios-dim .ios-btn:active{opacity:.7}
-.ios-sheet{position:relative;padding:72px 22px 22px;border-radius:38px 38px 58px 58px;text-align:center;animation:ios-up var(--sheet-in,.5s) var(--sheet-ease,ease) both;will-change:transform}
+.ios-sheet{position:relative;padding:72px 22px 22px;border-radius:38px 38px 58px 58px;text-align:center}
 .ios-sheet b{font-size:22px;line-height:28px;letter-spacing:0}.ios-sheet p{margin:8px 0 28px;font-size:17px;line-height:22px}
 .ios-sheet__grab{position:absolute;left:50%;top:6px;width:60px;height:4px;margin-left:-30px;border-radius:100px;background:#8888886e}
 .ios-sheet .ios-sheet__x{position:absolute;left:16px;top:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--ios-fill);cursor:pointer}
@@ -232,16 +233,15 @@
 .bb-ring--sima{--ring:1px;--dot:12px}.bb-codes--sima p{font-weight:500}
 
 /* шторка */
-.bb.bb-dim{position:absolute;z-index:30;inset:0;background:var(--background-fader);animation:ios-fade var(--sheet-in,.5s) ease both}
-.bb-dim__back{position:absolute;inset:0}
-.bb-sheet{position:absolute;left:0;right:0;bottom:0;max-height:728px;overflow:hidden;border-radius:var(--rounding-bottom-sheet) var(--rounding-bottom-sheet) 0 0;background:var(--background-base-primary);animation:ios-up var(--sheet-in,.5s) var(--sheet-ease,ease) both;will-change:transform}
+.bb.bb-dim{position:absolute;z-index:30;inset:0;background:none}
+.bb-dim__back{position:absolute;inset:0;background:var(--background-fader)}
+.bb-sheet{position:absolute;left:0;right:0;bottom:0;max-height:728px;overflow:hidden;border-radius:var(--rounding-bottom-sheet) var(--rounding-bottom-sheet) 0 0;background:var(--background-base-primary)}
 .bb-sheet__grab{display:block;width:32px;height:4px;margin:10px auto;border-radius:99px;background:var(--text-base-tertiary);opacity:.5}
 .bb-sheet header{display:flex;align-items:flex-start;gap:12px;padding:8px 16px}.bb-sheet header>:first-child{flex:1;min-width:0}
 .bb-sheet__x{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:4px 0}
 .bb-sheet__rows{padding:32px 16px 0}
 .bb-sheet__actions{display:flex;flex-direction:column;gap:8px;padding:12px 16px 44px}
 .bb-info{display:flex;align-items:center;gap:12px;min-height:64px;font:400 16px/20px var(--font);letter-spacing:var(--track-16)}
-@media (prefers-reduced-motion:reduce){.bb.bb-dim,.bb-sheet{animation:none}}
 
 /* согласие и большое поле */
 .bb-check{position:relative;display:flex;align-items:center;gap:12px;min-height:64px;font:400 16px/20px var(--font);letter-spacing:var(--track-16);cursor:pointer}
@@ -446,13 +446,13 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 /* переход iOS: новый экран выезжает справа, прежний немного сдвигается */
 .phone .view.is-moving{transition:transform .35s cubic-bezier(.32,.72,0,1)}
 .phone .at-right{transform:translateX(100%)}.phone .at-left{transform:translateX(-30%)}
-/* шторки: плавный подъём с мягким стартом и такое же закрытие; is-wait — ждём картинки, чтобы не дёргалось */
-.phone{--sheet-in:.5s;--sheet-out:.32s;--sheet-ease:cubic-bezier(.4,0,.1,1)}
-.layer.is-wait{visibility:hidden}.layer.is-wait *{animation-play-state:paused!important}
-.layer.is-out .bb-dim,.layer.is-out .ios-dim{animation:sheet-fade var(--sheet-out) ease both}
-.layer.is-out .bb-sheet,.layer.is-out .ios-sheet{animation:sheet-down var(--sheet-out) cubic-bezier(.4,0,.7,.4) both}
-@keyframes sheet-fade{to{opacity:0}}@keyframes sheet-down{to{transform:translateY(105%)}}
-@media (prefers-reduced-motion:reduce){.layer *{animation:none!important}}
+/* шторка лежит под нижним краем заранее; движение считает proto.js */
+.layer.is-ready{pointer-events:none}
+.layer .bb-sheet,.layer .ios-sheet{will-change:transform;touch-action:none;cursor:grab}
+.layer .bb-sheet *,.layer .ios-sheet *{touch-action:none}
+.layer .bb-dim__back,.layer .ios-dim__back{will-change:opacity}
+/* продолжение шторки вниз: видно, если потянуть её выше края */
+.layer .bb-sheet{overflow:visible}.layer .bb-sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:80px;background:inherit}
 @media (prefers-reduced-motion:reduce){.phone .view.is-moving{transition:none}}
 /* на самом телефоне: без рамки, панели и нарисованных часов; масштаб считает proto.js */
 .on-device,.on-device body{overflow:hidden}.on-device *{touch-action:pan-x pan-y}
@@ -517,7 +517,7 @@ const layout=(kb,k)=>{
 const face=ok=>`<div class="ios-face" role="status" aria-label="Face ID"><div class="ios-face__bezel">${ok?`<svg viewBox="166 103 70 70" width="70" height="70"><circle cx="201" cy="138" r="32.75" fill="none" stroke="#87FA89" stroke-width="4.5"/><path d="M197.78 152.733C196.919 152.733 196.181 152.351 195.565 151.585L187.219 140.982C186.986 140.695 186.815 140.422 186.706 140.162C186.61 139.889 186.562 139.622 186.562 139.362C186.562 138.72 186.768 138.2 187.178 137.804C187.588 137.407 188.107 137.209 188.736 137.209C189.475 137.209 190.097 137.537 190.603 138.193L197.698 147.545L211.356 125.745C211.644 125.308 211.931 125.007 212.218 124.843C212.505 124.665 212.867 124.576 213.305 124.576C213.934 124.576 214.446 124.774 214.843 125.171C215.239 125.554 215.438 126.053 215.438 126.668C215.438 126.914 215.396 127.167 215.314 127.427C215.232 127.687 215.089 127.967 214.884 128.268L199.975 151.564C199.455 152.344 198.724 152.733 197.78 152.733Z" fill="#87FA89"/></svg>`:`<img src="${A}face-id.svg" width="70" height="70" alt="">`}</div></div>`;
 const alert=({title,text='',buttons=[{label:'Cancel'},{label:'OK',role:'default'}]})=>`<div class="ios-dim"><div class="ios-alert" role="alertdialog" aria-label="${title}"><b>${title}</b>${text?`<p>${text}</p>`:''}<div class="ios-alert__btns${buttons.length===2?'':' is-stacked'}">${buttons.map((b,i)=>`<button type="button" class="ios-btn ${b.role?'is-'+b.role:''}" data-alert="${i}">${b.label}</button>`).join('')}</div></div></div>`;
 // окно passkey: материал, скругления и кнопки Apple; самого окна в наборе Apple нет, состав и тексты наши
-const passkeySheet=({title,text='',button='Continue',other=''})=>`<div class="ios-dim ios-dim--sheet"><div class="ios-sheet" role="dialog" aria-label="${title}"><i class="ios-sheet__grab"></i><button type="button" class="ios-sheet__x" data-sheet="close" aria-label="Close"><i style="--i:url(${M.xmark})"></i></button><i class="ios-sheet__icon" style="--i:url(${M.passkey})"></i><b>${title}</b>${text?`<p>${text}</p>`:''}<button type="button" class="ios-btn is-default" data-sheet="ok">${button}</button>${other?`<button type="button" class="ios-btn is-clear" data-sheet="other">${other}</button>`:''}</div></div>`;
+const passkeySheet=({title,text='',button='Continue',other=''})=>`<div class="ios-dim ios-dim--sheet"><i class="ios-dim__back"></i><div class="ios-sheet" role="dialog" aria-label="${title}"><i class="ios-sheet__grab"></i><button type="button" class="ios-sheet__x" data-sheet="close" aria-label="Close"><i style="--i:url(${M.xmark})"></i></button><i class="ios-sheet__icon" style="--i:url(${M.passkey})"></i><b>${title}</b>${text?`<p>${text}</p>`:''}<button type="button" class="ios-btn is-default" data-sheet="ok">${button}</button>${other?`<button type="button" class="ios-btn is-clear" data-sheet="other">${other}</button>`:''}</div></div>`;
 const notification=({title,text,time='now',icon=''})=>`<div class="ios-note" role="status">${icon?`<img src="${icon}" alt="">`:'<i></i>'}<div><b>${title}</b><p>${text}</p></div><time>${time}</time></div>`;
 return {keyboard,numberPad,layout,face,alert,passkeySheet,notification};
 })();
@@ -759,7 +759,7 @@ window.Proto={start(cfg){
     }else if(el.querySelector('.ios-kb'))for(const i of el.querySelectorAll('input:not([type=checkbox])')){i.readOnly=true;i.dataset.drawn=''}
     phone.append(el);if(K.sync)for(const i of el.querySelectorAll('input:not([type=checkbox])'))K.sync(i);return {id,el};
   };
-  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id)};
+  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id);prepare(top().id)};
   const slide=(coming,leaving,back,done)=>{
     busy=true;coming.hidden=false;coming.classList.add(back?'at-left':'at-right');if(back)phone.append(leaving);
     coming.getBoundingClientRect();
@@ -767,6 +767,64 @@ window.Proto={start(cfg){
     coming.classList.remove('at-left','at-right');leaving.classList.add(back?'at-right':'at-left');
     setTimeout(()=>{for(const e of [coming,leaving])e.classList.remove('is-moving','at-left','at-right');done();busy=false},360);
   };
+  // --- Шторки как в iOS ---
+  // Шторка собирается заранее под нижним краем экрана: картинки раскодированы, вёрстка посчитана.
+  // Движение — пружина без отскока, как у системных шторок; двигаются только transform и opacity.
+  let ready=null,moving=false,refit=false;
+  const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const build=html=>{
+    const l=document.createElement('div');l.className='layer is-ready '+(cfg.dark?'ios-dark':'');l.html=html;l.innerHTML=html;l.inert=true;phone.append(l);
+    l.sheet=l.querySelector('.bb-sheet,.ios-sheet');l.back=l.querySelector('.bb-dim__back,.ios-dim__back');
+    if(l.sheet){l.h=l.sheet.offsetHeight+20;put(l,l.h)}
+    l.images=wait(0).then(()=>Promise.all([...l.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))));
+    return l;
+  };
+  const shade=(l,y)=>Math.max(0,Math.min(1,1-y/l.h));
+  const put=(l,y)=>{l.y=()=>y;l.sheet.style.transform=`translate3d(0,${y}px,0)`;if(l.back)l.back.style.opacity=shade(l,y)};
+  // to — куда, v — начальная скорость пальца (px/с), response — «жёсткость» пружины, end — где остановиться
+  const spring=(l,to,{v=0,response=.5,end=null}={})=>{
+    for(const a of l.run||[])a.cancel();
+    if(still()){put(l,end??to);return Promise.resolve()}
+    const from=l.y(),w=2*Math.PI/response,d=from-to,at=t=>to+(d+(v+w*d)*t)*Math.exp(-w*t),ys=[from];
+    for(let t=1/60;t<1.2;t+=1/60){const y=at(t);if(end!==null&&y>=end){ys.push(end);break}ys.push(y);if(end===null&&Math.abs(y-to)<.3&&t>.1){ys.push(to);break}}
+    const o={duration:(ys.length-1)*1000/60,easing:'linear',fill:'both'},t0=performance.now();
+    moving=true;l.y=()=>at((performance.now()-t0)/1000);
+    const run=l.run=[l.sheet.animate(ys.map(y=>({transform:`translate3d(0,${y}px,0)`})),o)];
+    if(l.back)run.push(l.back.animate(ys.map(y=>({opacity:shade(l,y)})),o));
+    return run[0].finished.then(()=>{put(l,end??to);for(const a of run)a.cancel();l.run=null;settle()},()=>new Promise(()=>{}));
+  };
+  const settle=()=>{moving=false;if(refit){refit=false;fit()}};
+  // на телефоне: сначала уходит клавиатура, иначе экран меняет высоту посреди подъёма
+  const keyboardGone=async()=>{const vv=window.visualViewport,t=performance.now();if(!device()||!vv)return;while(vv.height<innerHeight-90&&performance.now()-t<700)await wait(16);fit()};
+  const rise=async l=>{
+    await Promise.all([Promise.race([l.images,wait(400)]),keyboardGone()]);
+    if(layer!==l)return;
+    l.h=l.sheet.offsetHeight+20;put(l,l.h);l.classList.remove('is-ready');l.inert=false;l.open=true;
+    requestAnimationFrame(()=>layer===l&&spring(l,0));
+  };
+  const drop=async(l,answer,v=0)=>{
+    l.open=false;const r=l.done;
+    await spring(l,l.h+120,{v,response:.42,end:l.h});
+    if(layer===l){hide();r(answer)}
+  };
+  // шторку можно потянуть вниз пальцем и закрыть
+  phone.addEventListener('pointerdown',e=>{
+    const l=layer;if(!l?.open||!l.sheet?.contains(e.target))return;
+    l.dragged=false;const y0=e.clientY,z=+phone.style.zoom||1;let s0=null,last=[[performance.now(),e.clientY]];
+    const move=m=>{
+      const dy=(m.clientY-y0)/z;
+      if(s0===null){if(Math.abs(dy)<6)return;s0=l.y()-dy;for(const a of l.run||[])a.cancel();l.run=null;l.dragged=moving=true}
+      let y=s0+dy;if(y<0)y=-40*(1-Math.exp(y/120));put(l,y);last=[...last.slice(-4),[performance.now(),m.clientY]];
+    };
+    const up=u=>{
+      removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+      if(s0===null||layer!==l||!l.open)return;
+      const [t,y]=last[0],dt=(performance.now()-t)/1000,v=u.type==='pointerup'&&dt>0?(u.clientY-y)/z/dt:0;
+      if(l.y()>l.h*.4||v>500)drop(l,'close',Math.max(0,v));else spring(l,0,{v});
+    };
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
+  });
+  const prepare=id=>{const html=cfg.sheets?.[id];if(html)setTimeout(()=>{if(top().id===id&&!layer&&ready?.html!==html){ready?.remove();ready=build(html)}},420)};
   const api={
     pick:i=>pick(i),
     get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=t},
@@ -784,16 +842,17 @@ window.Proto={start(cfg){
       document.activeElement?.blur();const old=stack.pop();slide(top().el,old.el,true,()=>old.el.remove());shown();
     },
     // системные окна iOS из native-ds; ответ приходит, когда пользователь нажал кнопку
-    show(html){hide();layer=document.createElement('div');layer.className='layer '+(cfg.dark?'ios-dark':'');layer.innerHTML=html;document.activeElement?.blur();
-      const l=layer;l.classList.add('is-wait');phone.append(l);
-      // сначала картинки, потом движение: иначе первые кадры подъёма пропадают
-      requestAnimationFrame(async()=>{await Promise.race([Promise.all([...l.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),wait(300)]);requestAnimationFrame(()=>l.classList.remove('is-wait'))});
-      return new Promise(r=>l.done=r)},
+    show(html){
+      hide();document.activeElement?.blur();
+      const l=ready?.html===html?ready:build(html);if(ready!==l)ready?.remove();ready=null;layer=l;
+      if(l.sheet)rise(l);else{l.open=true;l.inert=false;l.classList.remove('is-ready')}
+      return new Promise(r=>l.done=r);
+    },
     alert:o=>api.show(IOS.alert(o)), passkeySheet:o=>api.show(IOS.passkeySheet(o)),
     async faceId(){const n=run0;api.show(IOS.face(false));await wait(1100);if(n!==run0)return new Promise(()=>{});layer.innerHTML=IOS.face(true);await wait(500);if(n!==run0)return new Promise(()=>{});hide()},
     notify(o,ms=4000){const d=document.createElement('div');d.className=cfg.dark?'ios-dark':'';d.innerHTML=IOS.notification(o);phone.append(d);setTimeout(()=>d.remove(),ms)}};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  const hide=()=>{layer?.remove();layer=null};
+  const hide=()=>{layer?.remove();layer=null;moving=false};
   const code=c=>{if(c)setTimeout(()=>cfg.onCode?.[top().id]?.(c,api),180)};
   // дата ДД.ММ.ГГГГ: точки ставятся сами; при стирании точка уходит вместе с цифрой
   const date=(v,back)=>{let d=v.replace(/\D/g,'').slice(0,8);if(back&&v.length&&!v.endsWith('.')&&(d.length===2||d.length===4))d=d.slice(0,-1);const s=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('.');return !back&&(d.length===2||d.length===4)?s+'.':s};
@@ -816,16 +875,14 @@ window.Proto={start(cfg){
     i.dispatchEvent(new Event('input',{bubbles:true}));
   };
   const run=a=>typeof a==='function'?a(api):a==='@back'?api.back():api.go(a);
-  const begin=()=>{run0++;hide();busy=false;phone.innerHTML='';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
+  const begin=()=>{run0++;hide();ready=null;busy=false;phone.innerHTML='';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
   phone.addEventListener('click',e=>{
     if(e.target.closest('a'))e.preventDefault();
     if(layer){
       const b=e.target.closest('[data-alert],[data-sheet]');if(!b)return;
-      const l=layer,r=l.done,v=b.dataset.alert!==undefined?+b.dataset.alert:b.dataset.sheet;
-      if(l.matches('.is-out,.is-wait'))return;
-      if(b.dataset.alert!==undefined){hide();return r(v)}
-      // шторка уезжает вниз, и только потом идёт следующий шаг
-      l.classList.add('is-out');setTimeout(()=>{if(layer!==l)return;hide();r(v)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:320);return;
+      const l=layer;if(!l.open||l.dragged)return;
+      if(b.dataset.alert!==undefined){const r=l.done;hide();return r(+b.dataset.alert)}
+      return drop(l,b.dataset.sheet);
     }
     if(busy)return;
     const key=e.target.closest('[data-digit],[data-del],[data-char],[data-key]'), kb=key?.closest('.ios-kb');
@@ -863,6 +920,7 @@ window.Proto={start(cfg){
   $('#reset').onclick=begin;
   let full=0,wide=0;
   const fit=()=>{
+    if(moving){refit=true;return}
     const m=device(),w=document.documentElement.clientWidth,vv=window.visualViewport;document.documentElement.classList.toggle('on-device',m);
     // масштаб считается по экрану без клавиатуры, чтобы он не прыгал, когда она открыта
     if(w!==wide){wide=w;full=0}full=Math.max(full,innerHeight);
@@ -968,6 +1026,8 @@ async function offerPasskey(p) {
   p.go('person', { reset: true });
 }
 
+const tips = BB.toEn(BB.parts.tipsSheet);
+
 async function startCheck(p) {
   const b = p.q('.bb-btn');
   if (b.classList.contains('is-loading')) return;
@@ -977,7 +1037,7 @@ async function startCheck(p) {
   p.go('tips');
   await wait(420); // сначала доезжает экран, потом поднимается шторка
   if (p.screen !== 'tips') return;
-  if (await p.show(BB.toEn(BB.parts.tipsSheet)) !== 'ok') { b.classList.remove('is-loading'); return p.back(); }
+  if (await p.show(tips) !== 'ok') { b.classList.remove('is-loading'); return p.back(); }
   p.go('camera', { replace: true });
   const cam = p.q('.cam');
   await wait(1800);
@@ -1017,12 +1077,13 @@ Proto.start({
   state: { phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
   scenarios: {
     save: { name: 'Заменить SMS на Face ID', hint: 'Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите Replace SMS with Face ID, затем Continue.' },
-    later: { name: 'Отказ: «Позже»', hint: 'В шторке нажмите Later или крестик. Вход идёт дальше, второй раз шторки нет.' },
+    later: { name: 'Отказ: «Позже»', hint: 'В шторке нажмите Later, крестик или потяните её вниз. Вход идёт дальше, второй раз шторки нет.' },
     cancel: { name: 'Закрыл системное окно', hint: 'В шторке нажмите Replace SMS with Face ID, а в окне iOS — крестик. Ошибки нет, вход идёт дальше.' },
     other: { name: '«Это не я»', hint: 'После шторки нажмите No, I’m a different user и введите FIN, например ABC1234, и дату рождения. Неверный FIN: 0000000.' },
     'wrong-code': { name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
     blocked: { name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } }
   },
+  sheets: { otp: offer, consent: tips }, // собираются заранее, пока человек на этом экране
   screens: {
     number: () => BB.screen('number', en),
     otp: s => BB.screen('otp', { ...en, desc: `Enter the code we sent to ${mask(s.phone)}. The code is valid for 3 minutes.`, error: s.attempts < 3 && left(s.attempts) }),
