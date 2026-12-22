@@ -465,7 +465,9 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .on-device .bb-status,.on-device .bid-status{visibility:hidden}.on-device .bb-homeind{display:none}
 /* поверх ячеек кода лежит настоящее поле: по нему открывается клавиатура телефона и подставляется код из SMS */
 .sys-input{position:absolute;inset:-8px 0;width:100%;opacity:0;border:0;font-size:16px}
-.on-device .phone{position:fixed;left:0;top:0}
+.on-device .phone{position:absolute;left:0;top:0}
+/* Safari на iPhone красит полосу часов и нижнюю панель по фону body: менять его вместе с темой, .phone не закреплять (fixed) */
+.on-device body{background:#f7f6f6}
 .on-device .phone input:not([type=checkbox]){user-select:text;-webkit-user-select:text}
 .on-device .ios-face{top:4px}
 /* переключатель темы: вид согласован в birbank-bir-id-coin */
@@ -475,7 +477,7 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .is-dark .theme-switch{background:#ffffff33}.is-dark .theme-switch i{transform:translateX(20px)}
 .theme-switch .moon,.is-dark .theme-switch .sun{display:none}.is-dark .theme-switch .moon{display:block}
 .on-device .theme-switch{margin-top:-44px}
-.on-device .is-dark,.on-device body.is-dark .phone{background:#1d1c1c}
+.on-device body.is-dark,.on-device body.is-dark .phone{background:#1d1c1c}
 
 </style>
 <style>
@@ -765,7 +767,6 @@ window.Proto={start(cfg){
     for(const v of phone.querySelectorAll('.view')){v.classList.toggle(K.css+'-dark',dark);v.classList.toggle(K.css+'-light',!dark)}
     for(const l of phone.querySelectorAll('.layer'))for(const c of ['ios-dark',K.css+'-dark'])l.classList.toggle(c,dark);
     document.body.classList.toggle('is-dark',dark);$('.theme-switch')?.setAttribute('aria-checked',dark);
-    let m=$('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=dark?'#1d1c1c':'#f7f6f6';
     const b=$('#theme');if(b)b.textContent=dark?'Светлая тема':'Тёмная тема';
   };
   const setTheme=()=>{dark=!dark;try{localStorage.setItem('proto-theme',dark?'dark':'light')}catch{}paint()};
