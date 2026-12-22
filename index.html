@@ -111,6 +111,7 @@
   --ui-element-key:#ffffff2e; /* своё */
   --ui-element-success:#008031;
   --ui-element-monthly:#dd8b26;
+  --background-fader:#000000b3; /* своё */
   --text-base-primary:#ffffffe6;
   --text-base-secondary:#ffffff80;
   --text-base-tertiary:#ffffff59;
@@ -273,6 +274,8 @@
 /* SİMA İmza и вход с нового телефона */
 .bb-simabar{position:relative;display:flex;align-items:center;height:48px;padding:0 16px}
 .bb-simabar>div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:none}.bb-simabar__sima{width:39.8px;height:auto}
+/* своё: тёмного логотипа SİMA в Figma нет; синий становится светлым, зелёный остаётся */
+.bb-dark .bb-simabar__sima{filter:invert(1) hue-rotate(180deg)}
 .bb-simabar .bb-round{z-index:1}
 .bb-simabar+.bb-title{padding-top:4px}
 .bb-message--sima h2,.bb-message--person h2{text-wrap:balance}
@@ -465,6 +468,14 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .on-device .phone{position:fixed;left:0;top:0}
 .on-device .phone input:not([type=checkbox]){user-select:text;-webkit-user-select:text}
 .on-device .ios-face{top:4px}
+/* переключатель темы: вид согласован в birbank-bir-id-coin */
+.theme-switch{position:absolute;z-index:5;right:16px;top:56px;width:52px;height:32px;padding:0;border:0;border-radius:99px;background:#1514141a;cursor:pointer;transition:background .2s}
+.theme-switch[hidden]{display:none}.theme-switch::after{content:"";position:absolute;inset:-6px}
+.theme-switch i{position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;color:#151414e6;display:grid;place-items:center;box-shadow:0 1px 3px #0003;transition:transform .2s cubic-bezier(.32,.72,0,1)}
+.is-dark .theme-switch{background:#ffffff33}.is-dark .theme-switch i{transform:translateX(20px)}
+.theme-switch .moon,.is-dark .theme-switch .sun{display:none}.is-dark .theme-switch .moon{display:block}
+.on-device .theme-switch{margin-top:-44px}
+.on-device .is-dark,.on-device body.is-dark .phone{background:#1d1c1c}
 
 </style>
 <style>
@@ -480,6 +491,8 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .offer-ok img{width:24px;height:24px}
 .cam{position:absolute;inset:0;background:radial-gradient(ellipse at center,#43494c,#14191d);color:var(--text-base-primary);text-align:center}
 .cam__oval{width:235px;height:330px;margin:110px auto 40px;border:3px solid #fff9;border-radius:50%}
+.bb-dark .offer li img{filter:invert(1)}
+.bb-dark .offer li:first-child img{filter:invert(1) brightness(2)}
 
 </style>
 </head><body>
@@ -530,7 +543,7 @@ return {keyboard,numberPad,layout,face,alert,passkeySheet,notification};
 window.BB=(()=>{
 const me=document.currentScript,A=(me&&(me.dataset.src||me.getAttribute('src'))||'').replace(/[^/]*$/,'')+'assets/';
 // одноцветные чёрные иконки: в тёмной теме перекрашиваются классом bb-mono
-const MONO='angle-down-24 angle-down angle-left angle-right angle-right-24 back bell chat close copy edit courier eye field-clear field-info info levels logo-mark logo-text m-chat message miles p-docs photo-outline pin-del pin-dot search sheet-close tab-bank-off tab-bir tab-history tab-payments xmark'.split(' ');
+const MONO='angle-down-24 angle-down angle-left angle-right angle-right-24 back bell chat close copy edit courier eye field-clear field-info info levels logo-mark logo-text m-chat message miles p-docs photo-outline pin-del pin-dot search sheet-close sima-bir sima-divider tab-bank-off tab-bir tab-history tab-payments xmark'.split(' ');
 const im=(n,x='')=>{if(MONO.includes(n))x=/class="/.test(x)?(/bb-mono/.test(x)?x:x.replace('class="','class="bb-mono ')):x+' class="bb-mono"';return `<img src="${A}${n}${/\./.test(n)?'':'.svg'}" alt="" ${x}>`};
 const btn=(t,m='')=>`<button class="bb-btn ${m}">${t}</button>`;
 const status='<div class="bb-status"><span>12:12</span>'+im('levels','class="bb-mono"')+'</div>';
@@ -742,14 +755,26 @@ return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,par
 window.Proto={start(cfg){
   const Q='(pointer:coarse) and (max-width:480px),(pointer:coarse) and (max-height:480px)', K=cfg.kit;
   const ids=Object.keys(cfg.scenarios), asked=new URLSearchParams(location.search).get('scenario'), sc=ids.includes(asked)?asked:ids[0];
-  document.body.innerHTML=`<aside class="panel prototype-panel"><h1>${cfg.title}</h1><nav><h2>Сценарии</h2>${ids.map(i=>`<a href="?scenario=${i}" ${i===sc?'aria-current="page"':''}>${cfg.scenarios[i].name}</a>`).join('')}</nav><div><h2>Что проверить</h2><p>${cfg.scenarios[sc].hint}</p></div><div><h2>Что будет дальше</h2><p id="next"></p></div><button id="reset">Начать заново</button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
+  document.body.innerHTML=`<aside class="panel prototype-panel"><h1>${cfg.title}</h1><nav><h2>Сценарии</h2>${ids.map(i=>`<a href="?scenario=${i}" ${i===sc?'aria-current="page"':''}>${cfg.scenarios[i].name}</a>`).join('')}</nav><div><h2>Что проверить</h2><p>${cfg.scenarios[sc].hint}</p></div><div><h2>Что будет дальше</h2><p id="next"></p></div>${cfg.themes?'<button id="theme">Тёмная тема</button>':''}<button id="reset">Начать заново</button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
   const $=s=>document.querySelector(s), phone=$('.phone');
+  // тема: переключатель на экране и в панели; выбор помнит браузер, ?theme=dark открывает сразу тёмную
+  let dark=!!cfg.dark;
+  if(cfg.themes){const t=new URLSearchParams(location.search).get('theme');let m=null;try{m=localStorage.getItem('proto-theme')}catch{}dark=(t||m||(dark?'dark':'light'))==='dark'}
+  const layerTheme=()=>dark?`ios-dark ${K.css}-dark`:'';
+  const paint=()=>{
+    for(const v of phone.querySelectorAll('.view')){v.classList.toggle(K.css+'-dark',dark);v.classList.toggle(K.css+'-light',!dark)}
+    for(const l of phone.querySelectorAll('.layer'))for(const c of ['ios-dark',K.css+'-dark'])l.classList.toggle(c,dark);
+    document.body.classList.toggle('is-dark',dark);$('.theme-switch')?.setAttribute('aria-checked',dark);
+    let m=$('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.append(m)}m.content=dark?'#1d1c1c':'#f7f6f6';
+    const b=$('#theme');if(b)b.textContent=dark?'Светлая тема':'Тёмная тема';
+  };
+  const setTheme=()=>{dark=!dark;try{localStorage.setItem('proto-theme',dark?'dark':'light')}catch{}paint()};
   let stack=[], state, busy=false, layer=null, run0=0;
   const device=()=>matchMedia(Q).matches;
   const top=()=>stack[stack.length-1];
   const make=id=>{
     if(!cfg.screens[id])throw new Error('Нет экрана прототипа: '+id);
-    const el=document.createElement('div');el.className=`view ${K.css} ${K.css}-${cfg.dark?'dark':'light'}`;el.dataset.screen=id;el.innerHTML=cfg.screens[id](state);
+    const el=document.createElement('div');el.className=`view ${K.css} ${K.css}-${dark?'dark':'light'}`;el.dataset.screen=id;el.innerHTML=cfg.screens[id](state);
     if(device()){
       // телефон: нарисованную клавиатуру убрать, поля отдать системной
       const drawn=el.querySelector('.ios-kb');for(const k of el.querySelectorAll('.ios-kb'))k.remove();
@@ -759,7 +784,8 @@ window.Proto={start(cfg){
     }else if(el.querySelector('.ios-kb'))for(const i of el.querySelectorAll('input:not([type=checkbox])')){i.readOnly=true;i.dataset.drawn=''}
     phone.append(el);if(K.sync)for(const i of el.querySelectorAll('input:not([type=checkbox])'))K.sync(i);return {id,el};
   };
-  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id);prepare(top().id)};
+  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id);prepare(top().id);place()};
+  const place=()=>{const b=$('.theme-switch');if(!b)return;const at=cfg.themeAt?.[top().id];b.hidden=at===false;b.style.cssText=at||''};
   const slide=(coming,leaving,back,done)=>{
     busy=true;coming.hidden=false;coming.classList.add(back?'at-left':'at-right');if(back)phone.append(leaving);
     coming.getBoundingClientRect();
@@ -773,7 +799,7 @@ window.Proto={start(cfg){
   let ready=null,moving=false,refit=false;
   const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
   const build=html=>{
-    const l=document.createElement('div');l.className='layer is-ready '+(cfg.dark?'ios-dark':'');l.html=html;l.innerHTML=html;l.inert=true;phone.append(l);
+    const l=document.createElement('div');l.className='layer is-ready '+layerTheme();l.html=html;l.innerHTML=html;l.inert=true;phone.append(l);
     l.sheet=l.querySelector('.bb-sheet,.ios-sheet');l.back=l.querySelector('.bb-dim__back,.ios-dim__back');
     if(l.sheet){l.h=l.sheet.offsetHeight+20;put(l,l.h)}
     l.images=wait(0).then(()=>Promise.all([...l.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))));
@@ -850,7 +876,7 @@ window.Proto={start(cfg){
     },
     alert:o=>api.show(IOS.alert(o)), passkeySheet:o=>api.show(IOS.passkeySheet(o)),
     async faceId(){const n=run0;api.show(IOS.face(false));await wait(1100);if(n!==run0)return new Promise(()=>{});layer.innerHTML=IOS.face(true);await wait(500);if(n!==run0)return new Promise(()=>{});hide()},
-    notify(o,ms=4000){const d=document.createElement('div');d.className=cfg.dark?'ios-dark':'';d.innerHTML=IOS.notification(o);phone.append(d);setTimeout(()=>d.remove(),ms)}};
+    notify(o,ms=4000){const d=document.createElement('div');d.className=dark?'ios-dark':'';d.innerHTML=IOS.notification(o);phone.append(d);setTimeout(()=>d.remove(),ms)}};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const hide=()=>{layer?.remove();layer=null;moving=false};
   const code=c=>{if(c)setTimeout(()=>cfg.onCode?.[top().id]?.(c,api),180)};
@@ -875,7 +901,7 @@ window.Proto={start(cfg){
     i.dispatchEvent(new Event('input',{bubbles:true}));
   };
   const run=a=>typeof a==='function'?a(api):a==='@back'?api.back():api.go(a);
-  const begin=()=>{run0++;hide();ready=null;busy=false;phone.innerHTML='';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
+  const begin=()=>{run0++;hide();ready=null;busy=false;phone.innerHTML=cfg.themes?`<button type="button" class="theme-switch" role="switch" aria-label="Dark theme"><i><svg class="sun" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.2M8 13.2v1.2M1.6 8h1.2M13.2 8h1.2M3.5 3.5l.8.8M11.7 11.7l.8.8M3.5 12.5l.8-.8M11.7 4.3l.8-.8"/></svg><svg class="moon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M13.6 9.9A6 6 0 0 1 6.1 2.4a6 6 0 1 0 7.5 7.5Z"/></svg></i></button>`:'';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
   phone.addEventListener('click',e=>{
     if(e.target.closest('a'))e.preventDefault();
     if(layer){
@@ -884,6 +910,7 @@ window.Proto={start(cfg){
       if(b.dataset.alert!==undefined){const r=l.done;hide();return r(+b.dataset.alert)}
       return drop(l,b.dataset.sheet);
     }
+    if(e.target.closest('.theme-switch'))return setTheme();
     if(busy)return;
     const key=e.target.closest('[data-digit],[data-del],[data-char],[data-key]'), kb=key?.closest('.ios-kb');
     for(const [sel,act] of Object.entries(cfg.links?.[top().id]||{}))if(e.target.closest(sel))return run(act);
@@ -917,7 +944,7 @@ window.Proto={start(cfg){
     }
     if(b){e.preventDefault();b.click()}
   });
-  $('#reset').onclick=begin;
+  $('#reset').onclick=begin;if(cfg.themes)$('#theme').onclick=setTheme;
   let full=0,wide=0;
   const fit=()=>{
     if(moving){refit=true;return}
@@ -935,7 +962,7 @@ window.Proto={start(cfg){
   const touch=()=>matchMedia('(pointer:coarse)').matches;
   for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>touch()&&e.preventDefault(),{passive:false});
   document.addEventListener('touchmove',e=>touch()&&e.touches.length>1&&e.preventDefault(),{passive:false});
-  fit();begin();window.__proto=api;
+  fit();begin();paint();window.__proto=api;
 }};
 
 </script>
@@ -1083,6 +1110,9 @@ Proto.start({
     'wrong-code': { name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
     blocked: { name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } }
   },
+  themes: true,
+  // где переключателю темы не мешают кнопки шапки
+  themeAt: { number: 'right:64px', home: 'left:114px;right:auto', bir: 'left:72px;right:auto', camera: false, consent: 'top:52px', tips: 'top:52px', imza: 'top:52px', imzaFace: 'top:52px', imzaDone: 'top:52px' },
   sheets: { otp: offer, consent: tips }, // собираются заранее, пока человек на этом экране
   screens: {
     number: () => BB.screen('number', en),
