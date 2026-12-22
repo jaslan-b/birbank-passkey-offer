@@ -471,12 +471,19 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .on-device .phone input:not([type=checkbox]){user-select:text;-webkit-user-select:text}
 .on-device .ios-face{top:4px}
 /* переключатель темы: вид согласован в birbank-bir-id-coin */
-.theme-switch{position:absolute;z-index:5;right:16px;top:56px;width:52px;height:32px;padding:0;border:0;border-radius:99px;background:#1514141a;cursor:pointer;transition:background .2s}
-.theme-switch[hidden]{display:none}.theme-switch::after{content:"";position:absolute;inset:-6px}
+.proto-top{position:absolute;z-index:5;right:16px;top:56px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;transition:opacity .15s}.proto-top>*{pointer-events:auto}
+.proto-top[hidden]{display:none}.proto-top.is-away{opacity:0;visibility:hidden}
+.langs{display:flex;height:32px;padding:2px;border-radius:99px;background:var(--sw,#1514141a)}
+.langs button{position:relative;width:32px;height:28px;padding:0;border:0;border-radius:99px;background:none;color:#15141499;font:600 12px/16px "SF Pro Display",-apple-system,Inter,system-ui,sans-serif;cursor:pointer}
+.langs button::after{content:"";position:absolute;inset:-8px 0}
+.langs [aria-pressed=true]{background:#fff;color:#151414e6;box-shadow:0 1px 3px #0003}
+.is-dark .proto-top{--sw:#ffffff33!important}.is-dark .langs button:not([aria-pressed=true]){color:#ffffffb3}
+.theme-switch{position:relative;flex:none;width:52px;height:32px;padding:0;border:0;border-radius:99px;background:var(--sw,#1514141a);cursor:pointer;transition:background .2s}
+.theme-switch::after{content:"";position:absolute;inset:-6px}
 .theme-switch i{position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;color:#151414e6;display:grid;place-items:center;box-shadow:0 1px 3px #0003;transition:transform .2s cubic-bezier(.32,.72,0,1)}
-.is-dark .theme-switch{background:#ffffff33}.is-dark .theme-switch i{transform:translateX(20px)}
+.is-dark .theme-switch i{transform:translateX(20px)}
 .theme-switch .moon,.is-dark .theme-switch .sun{display:none}.is-dark .theme-switch .moon{display:block}
-.on-device .theme-switch{margin-top:-44px}
+.on-device .proto-top{margin-top:-44px}
 .on-device body.is-dark,.on-device body.is-dark .phone{background:#1d1c1c}
 
 </style>
@@ -606,7 +613,7 @@ const infoRow=(i,t)=>`<div class="bb-info"><span class="bb-cell__icon bb-cell__i
 const check=t=>`<label class="bb-check"><input type="checkbox"><i></i><span>${t}</span></label>`;
 // date:true — цифровая клавиатура, точки ставятся сами, подсказка ДД.ММ.ГГГГ; каретку и остаток подсказки рисует sync
 const DATE='GG.AA.İİİİ';
-const fieldBig=(l,v='',error='',{date=false,info=false,active=false}={})=>`<div class="bb-field-wrap ${error?'is-error':''} ${active?'is-active':''}"><label class="bb-field bb-field--lg"><span class="bb-field__in"><span>${l}</span><span class="bb-field__line"><em aria-hidden="true"><b>${v}</b><i></i><s>${date?DATE.slice(v.length):''}</s></em><input value="${v}" placeholder=" " ${date?`data-mask="date" data-hint="${DATE}" inputmode="numeric" maxlength="10"`:'maxlength="7" autocapitalize="characters"'} autocomplete="off" aria-label="${l}"></span></span><button class="bb-field__x" aria-label="Очистить">${im('field-clear')}</button>${info?`<button aria-label="Что это">${im('field-info')}</button>`:''}</label>${error?`<small role="alert">${error}</small>`:''}</div>`;
+const fieldBig=(l,v='',error='',{date=false,info=false,active=false}={})=>`<div class="bb-field-wrap ${error?'is-error':''} ${active?'is-active':''}"><label class="bb-field bb-field--lg"><span class="bb-field__in"><span>${l}</span><span class="bb-field__line" lang="en"><em aria-hidden="true"><b>${v}</b><i></i><s>${date?DATE.slice(v.length):''}</s></em><input value="${v}" placeholder=" " ${date?`data-mask="date" data-hint="${DATE}" inputmode="numeric" maxlength="10"`:'maxlength="7" autocapitalize="characters"'} autocomplete="off" aria-label="${l}"></span></span><button class="bb-field__x" aria-label="Очистить">${im('field-clear')}</button>${info?`<button aria-label="Что это">${im('field-info')}</button>`:''}</label>${error?`<small role="alert">${error}</small>`:''}</div>`;
 const sync=i=>{const e=i.parentNode.querySelector('em');if(!e)return;e.querySelector('b').textContent=i.value;e.querySelector('s').textContent=(i.dataset.hint||'').slice(i.value.length)};
 // шапка экранов SİMA: «назад» и логотипы
 const simaBar=`${status}<div class="bb-simabar"><button class="bb-round" aria-label="Назад">${im('angle-left')}</button><div>${im('sima-bir')}${im('sima-divider')}${im('sima-logo.png','class="bb-simabar__sima"')}</div></div>`;
@@ -718,12 +725,66 @@ const EN={
 
 const toEn=h=>{for(const a of Object.keys(EN).sort((x,y)=>y.length-x.length))h=h.split(a).join(EN[a]);return h};
 
-// lang:'en' переводит по словарю EN; text меняет любой текст экрана и падает с ошибкой, если такого текста нет
+// азербайджанский: в Figma часть экранов на русском и английском. «F» — текст найден в Figma, остальное — перевод Claude, ждёт проверки
+const AZ={
+"To get started, enter your mobile number":"Başlamaq üçün mobil nömrənizi daxil edin", // F
+"Mobile number":"Mobil nömrə", // F
+"Continue":"Davam et", // F
+"What’s Bir iD?":"Bir ID nədir?",
+"It looks like you're logging in from a new phone":"Deyəsən, yeni telefondan daxil olursunuz",
+"Do you want to log in as Khalida?":"Khalida kimi daxil olmaq istəyirsiniz?",
+"Yes, log in as Khalida":"Bəli, Khalida kimi daxil ol",
+"No, I'm a different user":"Xeyr, mən başqa istifadəçiyəm",
+"Подтвердите личность, чтобы создать цифровую подпись":"Rəqəmsal imza yaratmaq üçün kimliyinizi təsdiqləyin",
+"Эта подпись нужна для подписания документов и подтверждения личности в экосистеме Bir":"Bu imza Bir ekosistemi daxilində sənədləri imzalamaq və kimliyinizi təsdiqləmək üçün lazımdır",
+"Я даю":"Fərdi məlumatlarımın toplanılmasına və işlənilməsinə dair", // F
+"согласие":"razılığımı", // F
+"на сбор и обработку моих персональных данных":"bildirirəm", // F
+"Verify yourself":"Kimliyinizi təsdiqləyin",
+"We need to ensure it’s you to keep your account secure.":"Hesabınızı qorumaq üçün bunun siz olduğunuza əmin olmalıyıq.",
+"Подготовьтесь к проверке личности":"Kimliyinizi təsdiqləməyə hazırlaşın",
+"Enter the code":"Kodu daxil edin",
+"Re-enter the code":"Kodu təkrar daxil edin",
+"Activate":"Aktivləşdir",
+"Later":"Sonra",
+"Ваша цифровая подпись создана!":"Rəqəmsal imzanız yaradıldı!",
+"Face ID login":"Face ID ilə giriş",
+"Activate Face ID for secure and quick access to Birbank app. You can also do this later in the app settings.":"Birbank-a təhlükəsiz və sürətli giriş üçün Face ID‑ni aktivləşdirin. Bunu daha sonra tətbiqin tənzimləmələrindən də edə bilərsiniz.", // F, там Touch ID
+"All your accounts":"Bütün hesablarınız",
+"Transfer":"Köçür", // F
+"Pay by QR":"QR ilə ödə", // F
+"Pay":"Ödə",
+"BIR Ecosystem":"BIR ekosistemi",
+"Milyonlar üçün bir":"Milyonlar üçün Bir", // утверждённый слоган
+"Order product":"Məhsul<br>sifarişi",
+"Save":"Pul","money":"yığ", // F
+"Order":"Kart","card":"sifarişi",
+"Air tickets":"Aviabiletlər",
+"Credit 0-0-12":"Kredit 0-0-12",
+"From 32,99 ₼ × 24 mo":"32,99 ₼-dan × 24 ay",
+"Вентилятор Crown BSD 1836C 5P":"Ventilyator Crown BSD 1836C 5P",
+"• 78 bought":"• 78 alış",
+"Tomorrow":"Sabah",
+"Loan for your goals":"Məqsədləriniz üçün kredit",
+"Up to 30 000 ₼":"30 000 ₼-dək",
+"Get it":"Əldə et",
+"From 19":"19",
+",99₼ credit for 24 mo.":",99₼-dan, 24 ay kreditlə",
+"2 items left":"2 ədəd qalıb",
+"Chat":"Çat",
+"Missions":"Missiyalar",
+"Payments":"Ödənişlər",
+"History":"Tarixçə"};
+// меняет только целые тексты и aria-label: короткие слова вроде Pay не должны задеть адреса картинок
+const toAz=h=>h.replace(/>([^<>]+)(?=<)/g,(m,t)=>{const k=t.trim();return k&&Object.hasOwn(AZ,k)?'>'+t.replace(k,()=>AZ[k]):m}).replace(/aria-label="([^"]+)"/g,(m,t)=>Object.hasOwn(AZ,t)?`aria-label="${AZ[t]}"`:m);
+const to=(h,lang)=>lang==='en'?toEn(h):lang==='az'?toAz(h):h;
+
+// lang:'en' переводит по словарю EN, lang:'az' — по словарю AZ, без lang — как в Figma; text меняет любой текст экрана и падает с ошибкой, если такого текста нет
 const screen=(id,o={})=>{
   if(!S[id])throw new Error('Нет экрана: '+id);
   let h=S[id](o);
   for(const [a,b] of Object.entries(o.text||{})){if(!h.includes(a))throw new Error(`Экран ${id}: нет текста «${a}»`);h=h.split(a).join(b)}
-  return o.lang==='en'?toEn(h):h;
+  return to(h,o.lang);
 };
 
 // нажатие на нарисованную клавиатуру; когда код введён целиком, возвращает его
@@ -744,7 +805,7 @@ const C={'bb-btn':btn('Continue'),'bb-btn--ghost':btn('Later','bb-btn--ghost'),'
 'bb-goods':`<div style="width:165px">${goods}</div>`,'bb-goods--sale':`<div style="width:165px">${sale}</div>`,'bb-loan':`<div style="width:165px">${loan}</div>`,'bb-cat':cats,'bb-offer':offers,'bb-tabs':`<div style="position:relative;height:90px">${tabs(0)}</div>`};
 // ввод с настоящей клавиатуры телефона: приводит значение к виду поля
 const typed=(root,inp)=>{inp.value='+994'+inp.value.replace(/\D/g,'').replace(/^994/,'').slice(0,9);return null};
-return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,parts:{im,btn,status,ind,back,field:fieldOf,otp,pin,alert:alertOf,keys,pinpad,message,glass,homebar,balance,points,points2,all,quick,quickHome,banner,services,svc,stories,tip,product,products,cell,box,idCard,tiles,goods,sale,loan,cats,cat,offers,tabs,abs,bottom,h3,title,sheet,tipsSheet,infoRow,check,fieldBig,twoCodes},toEn};
+return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,parts:{im,btn,status,ind,back,field:fieldOf,otp,pin,alert:alertOf,keys,pinpad,message,glass,homebar,balance,points,points2,all,quick,quickHome,banner,services,svc,stories,tip,product,products,cell,box,idCard,tiles,goods,sale,loan,cats,cat,offers,tabs,abs,bottom,h3,title,sheet,tipsSheet,infoRow,check,fieldBig,twoCodes},toEn,toAz,to};
 })();
 
 </script>
@@ -757,11 +818,14 @@ return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,par
 window.Proto={start(cfg){
   const Q='(pointer:coarse) and (max-width:480px),(pointer:coarse) and (max-height:480px)', K=cfg.kit;
   const ids=Object.keys(cfg.scenarios), asked=new URLSearchParams(location.search).get('scenario'), sc=ids.includes(asked)?asked:ids[0];
-  document.body.innerHTML=`<aside class="panel prototype-panel"><h1>${cfg.title}</h1><nav><h2>Сценарии</h2>${ids.map(i=>`<a href="?scenario=${i}" ${i===sc?'aria-current="page"':''}>${cfg.scenarios[i].name}</a>`).join('')}</nav><div><h2>Что проверить</h2><p>${cfg.scenarios[sc].hint}</p></div><div><h2>Что будет дальше</h2><p id="next"></p></div>${cfg.themes?'<button id="theme">Тёмная тема</button>':''}<button id="reset">Начать заново</button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
+  document.body.innerHTML=`<aside class="panel prototype-panel"><h1>${cfg.title}</h1><nav><h2>Сценарии</h2>${ids.map(i=>`<a href="?scenario=${i}" ${i===sc?'aria-current="page"':''}>${cfg.scenarios[i].name}</a>`).join('')}</nav><div><h2>Что проверить</h2><p id="hint"></p></div><div><h2>Что будет дальше</h2><p id="next"></p></div>${cfg.themes?'<button id="theme">Тёмная тема</button>':''}${cfg.langs?'<button id="lang"></button>':''}<button id="reset">Начать заново</button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
   const $=s=>document.querySelector(s), phone=$('.phone');
   // тема: переключатель на экране и в панели; выбор помнит браузер, ?theme=dark открывает сразу тёмную
   let dark=!!cfg.dark;
   if(cfg.themes){const t=new URLSearchParams(location.search).get('theme');let m=null;try{m=localStorage.getItem('proto-theme')}catch{}dark=(t||m||(dark?'dark':'light'))==='dark'}
+  // языки: langs:['az','en']; открывается на lang (по умолчанию en), выбор помнит браузер, ?lang=az открывает сразу нужный
+  let lang=cfg.lang||'en';
+  if(cfg.langs){const t=new URLSearchParams(location.search).get('lang');let m=null;try{m=localStorage.getItem('proto-lang')}catch{}lang=[t,m,lang].find(l=>cfg.langs.includes(l))}
   const layerTheme=()=>dark?`ios-dark ${K.css}-dark`:'';
   const paint=()=>{
     for(const v of phone.querySelectorAll('.view')){v.classList.toggle(K.css+'-dark',dark);v.classList.toggle(K.css+'-light',!dark)}
@@ -770,12 +834,30 @@ window.Proto={start(cfg){
     const b=$('#theme');if(b)b.textContent=dark?'Светлая тема':'Тёмная тема';
   };
   const setTheme=()=>{dark=!dark;try{localStorage.setItem('proto-theme',dark?'dark':'light')}catch{}paint()};
+  const setLang=l=>{
+    if(busy||layer||l===lang)return;lang=l;try{localStorage.setItem('proto-lang',l)}catch{}
+    // экраны собираются заново на новом языке; введённое в поля остаётся, недобранный код вводится сначала
+    const F='input:not(.sys-input)';let active=null;
+    for(const s of stack){
+      const old=s.el,n=make(s.id).el,a=[...old.querySelectorAll(F)],b=[...n.querySelectorAll(F)];
+      n.className=old.className;n.hidden=old.hidden;n.style.cssText=old.style.cssText;
+      a.forEach((x,i)=>{if(!b[i])return;b[i].value=x.value;if(x.checked){b[i].checked=true}K.sync&&x.type!=='checkbox'&&K.sync(b[i]);if(s===top()&&x.closest('.is-active'))active=b[i]});
+      old.replaceWith(n);s.el=n;for(const x of b)if(x.checked)x.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    if(active&&!device())pick(active);
+    ready?.remove();ready=null;words();shown();
+  };
+  const words=()=>{
+    document.documentElement.lang=lang;const h=cfg.scenarios[sc].hint;$('#hint').textContent=typeof h==='function'?h(lang):h;
+    for(const b of document.querySelectorAll('.langs [data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
+    const b=$('#lang'),n=cfg.langs?.[(cfg.langs.indexOf(lang)+1)%cfg.langs.length];if(b){b.dataset.lang=n;b.textContent='Язык: '+n.toUpperCase()}
+  };
   let stack=[], state, busy=false, layer=null, run0=0;
   const device=()=>matchMedia(Q).matches;
   const top=()=>stack[stack.length-1];
   const make=id=>{
     if(!cfg.screens[id])throw new Error('Нет экрана прототипа: '+id);
-    const el=document.createElement('div');el.className=`view ${K.css} ${K.css}-${dark?'dark':'light'}`;el.dataset.screen=id;el.innerHTML=cfg.screens[id](state);
+    const el=document.createElement('div');el.className=`view ${K.css} ${K.css}-${dark?'dark':'light'}`;el.dataset.screen=id;el.innerHTML=cfg.screens[id](state,lang);
     if(device()){
       // телефон: нарисованную клавиатуру убрать, поля отдать системной
       const drawn=el.querySelector('.ios-kb');for(const k of el.querySelectorAll('.ios-kb'))k.remove();
@@ -785,8 +867,8 @@ window.Proto={start(cfg){
     }else if(el.querySelector('.ios-kb'))for(const i of el.querySelectorAll('input:not([type=checkbox])')){i.readOnly=true;i.dataset.drawn=''}
     phone.append(el);if(K.sync)for(const i of el.querySelectorAll('input:not([type=checkbox])'))K.sync(i);return {id,el};
   };
-  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id);prepare(top().id);place()};
-  const place=()=>{const b=$('.theme-switch');if(!b)return;const at=cfg.themeAt?.[top().id];b.hidden=at===false;b.style.cssText=at||''};
+  const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state,lang)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id);prepare(top().id);place()};
+  const place=()=>{const b=$('.proto-top');if(!b)return;const at=cfg.themeAt?.[top().id];b.hidden=at===false;b.classList.remove('is-away');b.style.cssText=at||''};
   const slide=(coming,leaving,back,done)=>{
     busy=true;coming.hidden=false;coming.classList.add(back?'at-left':'at-right');if(back)phone.append(leaving);
     coming.getBoundingClientRect();
@@ -851,8 +933,9 @@ window.Proto={start(cfg){
     };
     addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
   });
-  const prepare=id=>{const html=cfg.sheets?.[id];if(html)setTimeout(()=>{if(top().id===id&&!layer&&ready?.html!==html){ready?.remove();ready=build(html)}},420)};
+  const prepare=id=>{const f=cfg.sheets?.[id],html=typeof f==='function'?f(lang):f;if(html)setTimeout(()=>{if(top().id===id&&!layer&&ready?.html!==html){ready?.remove();ready=build(html)}},420)};
   const api={
+    get lang(){return lang},
     pick:i=>pick(i),
     get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=t},
     // reset: назад вернуться нельзя; replace: заменить экран без анимации (вкладки, ошибка)
@@ -902,7 +985,7 @@ window.Proto={start(cfg){
     i.dispatchEvent(new Event('input',{bubbles:true}));
   };
   const run=a=>typeof a==='function'?a(api):a==='@back'?api.back():api.go(a);
-  const begin=()=>{run0++;hide();ready=null;busy=false;phone.innerHTML=cfg.themes?`<button type="button" class="theme-switch" role="switch" aria-label="Dark theme"><i><svg class="sun" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.2M8 13.2v1.2M1.6 8h1.2M13.2 8h1.2M3.5 3.5l.8.8M11.7 11.7l.8.8M3.5 12.5l.8-.8M11.7 4.3l.8-.8"/></svg><svg class="moon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M13.6 9.9A6 6 0 0 1 6.1 2.4a6 6 0 1 0 7.5 7.5Z"/></svg></i></button>`:'';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
+  const begin=()=>{run0++;hide();ready=null;busy=false;phone.innerHTML=cfg.themes||cfg.langs?`<div class="proto-top">${cfg.langs?`<div class="langs" role="group" aria-label="Language">${cfg.langs.map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}">${l.toUpperCase()}</button>`).join('')}</div>`:''}${cfg.themes?`<button type="button" class="theme-switch" role="switch" aria-label="Dark theme"><i><svg class="sun" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.2M8 13.2v1.2M1.6 8h1.2M13.2 8h1.2M3.5 3.5l.8.8M11.7 11.7l.8.8M3.5 12.5l.8-.8M11.7 4.3l.8-.8"/></svg><svg class="moon" viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M13.6 9.9A6 6 0 0 1 6.1 2.4a6 6 0 1 0 7.5 7.5Z"/></svg></i></button>`:''}</div>`:'';state=structuredClone({...cfg.state,...cfg.scenarios[sc].state});stack=[make(cfg.scenarios[sc].first||cfg.first)];shown()};
   phone.addEventListener('click',e=>{
     if(e.target.closest('a'))e.preventDefault();
     if(layer){
@@ -912,6 +995,7 @@ window.Proto={start(cfg){
       return drop(l,b.dataset.sheet);
     }
     if(e.target.closest('.theme-switch'))return setTheme();
+    const lb=e.target.closest('.langs [data-lang]');if(lb)return setLang(lb.dataset.lang);
     if(busy)return;
     const key=e.target.closest('[data-digit],[data-del],[data-char],[data-key]'), kb=key?.closest('.ios-kb');
     for(const [sel,act] of Object.entries(cfg.links?.[top().id]||{}))if(e.target.closest(sel))return run(act);
@@ -945,7 +1029,9 @@ window.Proto={start(cfg){
     }
     if(b){e.preventDefault();b.click()}
   });
-  $('#reset').onclick=begin;if(cfg.themes)$('#theme').onclick=setTheme;
+  $('#reset').onclick=begin;if(cfg.themes)$('#theme').onclick=setTheme;if(cfg.langs)$('#lang').onclick=e=>setLang(e.target.dataset.lang);
+  // на прокрученном экране переключатели не лежат поверх содержимого
+  phone.addEventListener('scroll',e=>{if(e.target.closest?.('.view')===top().el&&e.target.scrollHeight>e.target.clientHeight)$('.proto-top')?.classList.toggle('is-away',e.target.scrollTop>8)},true);
   let full=0,wide=0;
   const fit=()=>{
     if(moving){refit=true;return}
@@ -963,7 +1049,7 @@ window.Proto={start(cfg){
   const touch=()=>matchMedia('(pointer:coarse)').matches;
   for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>touch()&&e.preventDefault(),{passive:false});
   document.addEventListener('touchmove',e=>touch()&&e.touches.length>1&&e.preventDefault(),{passive:false});
-  fit();begin();paint();window.__proto=api;
+  fit();begin();paint();words();window.__proto=api;
 }};
 
 </script>
@@ -1023,22 +1109,48 @@ return { routes, scenarios };
 })();
 </script>
 <script type="module">
-const en = { lang: 'en' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const mask = p => p.replace(/^\+994(\d\d)\d{6}(\d)$/, '+994 $1 *** ** *$2');
-const left = n => `Incorrect verification code. You have ${n} attempt${n === 1 ? '' : 's'} left.`;
 const im = BB.parts.im, own = f => `<img src="assets/${f}" alt="">`;
 
-// Тексты шторки согласованы 09.12.2026
-const offer = BB.parts.sheet({
-  title: 'Replace SMS with Face ID',
-  head: `<div class="offer-ok bb-l1m">${im('check-outline')}Phone number confirmed</div>`,
-  body: `<div class="offer">${own('offer.png')}<h2 class="bb-h2">Replace SMS with Face ID for the next logins</h2><p>Next time, just look at your phone. No SMS code needed.</p><ul>${[
-    ['benefit-signal.svg', "SMS didn't arrive? No problem.", 'Sign in even with a weak signal'],
-    ['benefit-plane.svg', 'Abroad without roaming.', 'No SIM card needed to sign in'],
-    ['benefit-shield.svg', 'No code to steal.', 'Nothing to intercept or trick out of you']
-  ].map(([i, t, d]) => `<li><span class="bb-cell__icon bb-cell__icon--box">${own(i)}</span><div><b>${t}</b><small>${d}</small></div></li>`).join('')}</ul></div>`,
-  button: 'Replace SMS with Face ID', later: 'Later'
+// EN шторки согласован 09.12.2026; AZ — перевод Claude, кроме ошибок FIN и даты (они из Figma)
+const T = {
+  en: {
+    ok: 'Phone number confirmed', title: 'Replace SMS with Face ID for the next logins',
+    text: 'Next time, just look at your phone. No SMS code needed.',
+    signal: ["SMS didn't arrive? No problem.", 'Sign in even with a weak signal'],
+    plane: ['Abroad without roaming.', 'No SIM card needed to sign in'],
+    shield: ['No code to steal.', 'Nothing to intercept or trick out of you'],
+    replace: 'Replace SMS with Face ID', later: 'Later', other: 'No, I’m a different user', yes: 'Yes', no: 'No', go: 'Continue', start: 'Start',
+    otp: p => `Enter the code we sent to ${p}. The code is valid for 3 minutes.`,
+    left: n => `Incorrect verification code. You have ${n} attempt${n === 1 ? '' : 's'} left.`,
+    finShort: 'finShort', finWrong: 'Incorrect FIN',
+    birthEmpty: 'Enter your date of birth', birthWrong: 'Incorrect date of birth',
+    codes: 'Codes don’t match. Please try again.', passcodes: 'Passcodes don’t match. Please try again.',
+    camera: 'Look at the camera', oval: 'Keep your face inside the oval'
+  },
+  az: {
+    ok: 'Telefon nömrəsi təsdiqləndi', title: 'Növbəti girişlər üçün SMS-i Face ID ilə əvəz edin',
+    text: 'Növbəti dəfə sadəcə telefona baxın. SMS-kod lazım deyil.',
+    signal: ['SMS gəlmədi? Problem deyil.', 'Zəif siqnalda belə daxil olun'],
+    plane: ['Xaricdə rouminqsiz.', 'Giriş üçün SIM-kart lazım deyil'],
+    shield: ['Oğurlanacaq kod yoxdur.', 'Heç kim onu ələ keçirə bilməz'],
+    replace: 'SMS-i Face ID ilə əvəz et', later: 'Sonra', other: 'Xeyr, mən başqa istifadəçiyəm', yes: 'Bəli', no: 'Xeyr', go: 'Davam et', start: 'Başla',
+    otp: p => `${p} nömrəsinə göndərdiyimiz kodu daxil edin. Kodun istifadə müddəti 3 dəqiqədir.`,
+    left: n => `Kod yanlışdır. ${n} cəhdiniz qaldı.`,
+    finShort: 'FİN minimum 5, maksimum 7 simvoldan ibarət ola bilər', finWrong: 'FİN yanlışdır',
+    birthEmpty: 'Doğum tarixinizi daxil edin', birthWrong: 'Doğum tarixi yanlışdır',
+    codes: 'Kodlar uyğun gəlmir. Yenidən cəhd edin.', passcodes: 'Kodlar uyğun gəlmir. Yenidən cəhd edin.',
+    camera: 'Kameraya baxın', oval: 'Üzünüzü ovalın içində saxlayın'
+  }
+};
+
+const offer = l => BB.parts.sheet({
+  title: T[l].replace,
+  head: `<div class="offer-ok bb-l1m">${im('check-outline')}${T[l].ok}</div>`,
+  body: `<div class="offer">${own('offer.png')}<h2 class="bb-h2">${T[l].title}</h2><p>${T[l].text}</p><ul>${['signal', 'plane', 'shield']
+    .map(k => `<li><span class="bb-cell__icon bb-cell__icon--box">${own(`benefit-${k}.svg`)}</span><div><b>${T[l][k][0]}</b><small>${T[l][k][1]}</small></div></li>`).join('')}</ul></div>`,
+  button: T[l].replace, later: T[l].later
 });
 
 // Шторка поверх экрана SMS. Любой ответ ведёт дальше, к «Это вы?»
@@ -1046,15 +1158,16 @@ async function offerPasskey(p) {
   p.state.offer = 'later';
   await wait(250); // последняя цифра успевает появиться до шторки
   if (p.screen !== 'otp') return;
-  if (await p.show(offer) === 'ok') {
+  if (await p.show(offer(p.lang)) === 'ok') {
     p.state.offer = 'cancel';
+    // окно iOS всегда на английском: азербайджанского языка в iOS нет
     const answer = await p.passkeySheet({ title: 'Save a passkey for birid.az?', text: 'A passkey for “Khalida M.” will be saved in iCloud Keychain and available on all your devices.', button: 'Continue' });
     if (answer === 'ok') { await p.faceId(); p.state.offer = 'saved'; }
   }
   p.go('person', { reset: true });
 }
 
-const tips = BB.toEn(BB.parts.tipsSheet);
+const tips = l => BB.to(BB.parts.tipsSheet, l);
 
 async function startCheck(p) {
   const b = p.q('.bb-btn');
@@ -1065,7 +1178,7 @@ async function startCheck(p) {
   p.go('tips');
   await wait(420); // сначала доезжает экран, потом поднимается шторка
   if (p.screen !== 'tips') return;
-  if (await p.show(tips) !== 'ok') { b.classList.remove('is-loading'); return p.back(); }
+  if (await p.show(tips(p.lang)) !== 'ok') { b.classList.remove('is-loading'); return p.back(); }
   p.go('camera', { replace: true });
   const cam = p.q('.cam');
   await wait(1800);
@@ -1080,8 +1193,8 @@ const realDate = v => {
 function checkFin(p) {
   const s = p.state, v = p.q('.bb-field input').value.trim().toUpperCase(), b = p.q('[data-mask="date"]').value;
   s.fin = v; s.birth = b;
-  s.finError = v.length < 5 ? 'FIN must be 5 to 7 characters' : v === '0000000' ? 'Incorrect FIN' : '';
-  s.birthError = b.length < 10 ? 'Enter your date of birth' : realDate(b) ? '' : 'Incorrect date of birth';
+  s.finError = v.length < 5 ? 'FIN must be 5 to 7 characters' : v === '0000000' ? 'finWrong' : '';
+  s.birthError = b.length < 10 ? 'birthEmpty' : realDate(b) ? '' : 'birthWrong';
   s.active = s.finError || !s.birthError ? 'fin' : 'birth';
   if (s.finError || s.birthError) return p.go('fin', { replace: true });
   s.other = true; p.go('consent');
@@ -1104,34 +1217,35 @@ Proto.start({
   title: 'Birbank: passkey после SMS', kit: BB, first: 'number',
   state: { phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
   scenarios: {
-    save: { name: 'Заменить SMS на Face ID', hint: 'Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите Replace SMS with Face ID, затем Continue.' },
-    later: { name: 'Отказ: «Позже»', hint: 'В шторке нажмите Later, крестик или потяните её вниз. Вход идёт дальше, второй раз шторки нет.' },
-    cancel: { name: 'Закрыл системное окно', hint: 'В шторке нажмите Replace SMS with Face ID, а в окне iOS — крестик. Ошибки нет, вход идёт дальше.' },
-    other: { name: '«Это не я»', hint: 'После шторки нажмите No, I’m a different user и введите FIN, например ABC1234, и дату рождения. Неверный FIN: 0000000.' },
+    save: { name: 'Заменить SMS на Face ID', hint: l => `Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите «${T[l].replace}», затем Continue.` },
+    later: { name: 'Отказ: «Позже»', hint: l => `В шторке нажмите «${T[l].later}», крестик или потяните её вниз. Вход идёт дальше, второй раз шторки нет.` },
+    cancel: { name: 'Закрыл системное окно', hint: l => `В шторке нажмите «${T[l].replace}», а в окне iOS — крестик. Ошибки нет, вход идёт дальше.` },
+    other: { name: '«Это не я»', hint: l => `После шторки нажмите «${T[l].other}» и введите FIN, например ABC1234, и дату рождения. Неверный FIN: 0000000.` },
     'wrong-code': { name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
     blocked: { name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } }
   },
-  themes: true,
-  // где переключателю темы не мешают кнопки шапки
-  themeAt: { number: 'right:64px', home: 'left:114px;right:auto', bir: 'left:72px;right:auto', camera: false, consent: 'top:52px', tips: 'top:52px', imza: 'top:52px', imzaFace: 'top:52px', imzaDone: 'top:52px' },
+  themes: true, langs: ['az', 'en'],
+  // где переключателям не мешают кнопки шапки; у SİMA язык слева от логотипов, тема справа
+  themeAt: { number: 'right:64px', home: 'top:99px;right:calc(50% - 64px)', bir: 'top:99px;right:calc(50% - 64px);--sw:#ffffff80', camera: false,
+    ...Object.fromEntries(['consent', 'tips', 'imza', 'imzaFace', 'imzaDone'].map(k => [k, 'top:52px;left:56px'])) },
   sheets: { otp: offer, consent: tips }, // собираются заранее, пока человек на этом экране
   screens: {
-    number: () => BB.screen('number', en),
-    otp: s => BB.screen('otp', { ...en, desc: `Enter the code we sent to ${mask(s.phone)}. The code is valid for 3 minutes.`, error: s.attempts < 3 && left(s.attempts) }),
-    blocked: () => BB.screen('blocked', en),
-    person: () => BB.screen('new-phone', en),
-    fin: s => BB.screen('fin', { ...en, value: s.fin, error: s.finError, birth: s.birth, birthError: s.birthError, active: s.active }),
-    consent: () => BB.screen('sima-start', en).replace('<button class="bb-btn ', '<button disabled class="bb-btn '),
-    tips: () => BB.screen('sima-tips', { ...en, sheet: false }),
-    camera: () => `<div class="cam bb-dark">${BB.parts.status}<div class="cam__oval"></div><h2 class="bb-h2">Look at the camera</h2><p class="bb-l1 bb-muted">Keep your face inside the oval</p>${BB.parts.ind}</div>`,
-    imza: s => BB.screen('sima-code', { ...en, step: s.code ? 2 : 1, error: s.codeError }),
-    imzaFace: () => BB.screen('sima-biometrics', en),
-    imzaDone: () => BB.screen('sima-done', en),
-    passcode: () => BB.screen('passcode', en),
-    passcode2: s => BB.screen('passcode-repeat', { ...en, error: s.codeError }),
-    biometrics: () => BB.screen('biometrics', en),
-    home: () => BB.screen('home', { ...en, tip: false }),
-    bir: () => BB.screen('bir', en)
+    number: (s, lang) => BB.screen('number', { lang }),
+    otp: (s, lang) => BB.screen('otp', { lang, desc: T[lang].otp(mask(s.phone)), error: s.attempts < 3 && T[lang].left(s.attempts) }),
+    blocked: (s, lang) => BB.screen('blocked', { lang }),
+    person: (s, lang) => BB.screen('new-phone', { lang }),
+    fin: (s, lang) => BB.screen('fin', { lang, value: s.fin, error: T[lang][s.finError], birth: s.birth, birthError: T[lang][s.birthError], active: s.active }),
+    consent: (s, lang) => BB.screen('sima-start', { lang }).replace('<button class="bb-btn ', '<button disabled class="bb-btn '),
+    tips: (s, lang) => BB.screen('sima-tips', { lang, sheet: false }),
+    camera: (s, lang) => `<div class="cam bb-dark">${BB.parts.status}<div class="cam__oval"></div><h2 class="bb-h2">${T[lang].camera}</h2><p class="bb-l1 bb-muted">${T[lang].oval}</p>${BB.parts.ind}</div>`,
+    imza: (s, lang) => BB.screen('sima-code', { lang, step: s.code ? 2 : 1, error: T[lang][s.codeError] }),
+    imzaFace: (s, lang) => BB.screen('sima-biometrics', { lang }),
+    imzaDone: (s, lang) => BB.screen('sima-done', { lang }),
+    passcode: (s, lang) => BB.screen('passcode', { lang }),
+    passcode2: (s, lang) => BB.screen('passcode-repeat', { lang, error: T[lang][s.codeError] }),
+    biometrics: (s, lang) => BB.screen('biometrics', { lang }),
+    home: (s, lang) => BB.screen('home', { lang, tip: false }),
+    bir: (s, lang) => BB.screen('bir', { lang })
   },
   links: {
     number: { '.bb-btn:not(.bb-btn--ghost)': p => {
@@ -1173,22 +1287,22 @@ Proto.start({
       const s = p.state;
       if (!s.code) { s.code = code; s.codeError = ''; return p.go('imza', { replace: true }); }
       if (code === s.code) { s.code = s.codeError = ''; return p.go('imzaFace', { reset: true }); }
-      s.code = ''; s.codeError = 'Codes don’t match. Please try again.'; p.go('imza', { replace: true });
+      s.code = ''; s.codeError = 'codes'; p.go('imza', { replace: true });
     },
     passcode: (code, p) => { p.state.code = code; p.state.codeError = ''; p.go('passcode2', { replace: true }); },
     passcode2: (code, p) => {
       if (code === p.state.code) return p.go('biometrics', { reset: true });
-      p.state.codeError = 'Passcodes don’t match. Please try again.'; p.go('passcode2', { replace: true });
+      p.state.codeError = 'passcodes'; p.go('passcode2', { replace: true });
     }
   },
-  next: (id, s) => ({
-    number: 'На телефоне нет passkey, поэтому кнопки «Войти с passkey» нет. После Continue придёт код из SMS.',
+  next: (id, s, l) => ({
+    number: `На телефоне нет passkey, поэтому кнопки «Войти с passkey» нет. После «${T[l].go}» придёт код из SMS.`,
     otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
     blocked: 'Дальше только звонок на 196.',
-    person: 'Yes — создание подписи SİMA İmza. No — ввод своего FIN и даты рождения. ' + passkeyNote(s),
+    person: `«${T[l].yes}…» — создание подписи SİMA İmza. «${T[l].no}…» — ввод своего FIN и даты рождения. ` + passkeyNote(s),
     fin: 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.offer === 'saved' ? 'Passkey остался у Khalida: что с ним делать, не решено.' : ''),
-    consent: 'Отметьте согласие, тогда Continue станет доступна.',
-    tips: 'Start откроет проверку лица.', camera: 'Имитация: камера не включается.',
+    consent: `Отметьте согласие, тогда «${T[l].go}» станет доступна.`,
+    tips: `«${T[l].start}» откроет проверку лица.`, camera: 'Имитация: камера не включается.',
     imza: 'Код подписи вводится дважды.', imzaFace: 'Обе кнопки ведут дальше.', imzaDone: 'Дальше код входа в Birbank.',
     passcode: 'Код входа в Birbank вводится дважды.', passcode2: 'Коды должны совпасть.', biometrics: 'Обе кнопки ведут на главную.',
     home: passkeyNote(s), bir: passkeyNote(s)
