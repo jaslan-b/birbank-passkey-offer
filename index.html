@@ -504,9 +504,11 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 .cam__oval{width:235px;height:330px;margin:110px auto 40px;border:3px solid #fff9;border-radius:50%}
 .bb-dark .offer li img{filter:invert(1)}
 .bb-dark .offer li:first-child img{filter:invert(1) brightness(2)}
-/* метка «номер подтверждён» (решение 23.12.2026): по центру шторки, без галочки; зелёный — цвет рамки уведомления BirDS, его фон на светлом экране терялся */
-.ok-tag{display:flex;justify-content:center;padding:8px 0 8px 52px}
-.ok-tag span{height:32px;padding:6px 12px;border-radius:99px;background:var(--border-success);font:600 14px/20px var(--font);letter-spacing:var(--track-14);white-space:nowrap}
+/* метка «номер подтверждён» (решение 23.12.2026): по центру шторки, без галочки. BirDS Core → Badge, Large, Label content, Success:
+   высота 24, поля 8, 14 Medium, белый на UI_Element_Success. В тёмной теме фон спокойнее — Surface_Success, так выбрали */
+.ok-tag{display:flex;justify-content:center;padding:12px 0 12px 52px}
+.ok-tag span{height:24px;padding:2px 8px;border-radius:99px;background:var(--ui-element-success);color:#fff;font:500 14px/20px var(--font);letter-spacing:var(--track-14);white-space:nowrap}
+.bb-dark .ok-tag span{background:var(--surface-success);color:var(--text-base-primary)}
 
 </style>
 </head><body>
