@@ -19,7 +19,7 @@
 .ios-face__bezel{display:grid;place-items:center;width:151px;height:151px;border-radius:40px;background:#000;box-shadow:0 12px 74px #00000038;animation:ios-pop .22s ease-out}
 .ios-face__bezel>*{display:block}
 .ios-dim{position:absolute;z-index:30;inset:0;display:grid;place-items:center;background:#0003;font-family:var(--ios-font);letter-spacing:0;color:var(--ios-text);animation:ios-fade .2s}
-.ios-dim--sheet{place-items:end stretch;padding:6px}
+.ios-dim--sheet{place-items:end stretch;padding:6px;animation:ios-fade var(--sheet-in,.5s) ease both}
 .ios-alert,.ios-sheet{background:var(--ios-glass);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 0 0 .5px var(--ios-edge),0 8px 48px var(--ios-shadow)}
 .ios-alert{width:300px;padding:22px 14px 14px;border-radius:34px;animation:ios-pop .22s ease-out}
 .ios-alert b,.ios-sheet b{display:block;font-size:17px;line-height:22px;font-weight:590}.ios-alert b,.ios-alert p{margin:0 8px}
@@ -28,7 +28,7 @@
 .ios-dim .ios-btn{height:48px;width:100%;margin:0;padding:0 12px;border:0;border-radius:100px;background:var(--ios-fill);color:var(--ios-text);font:590 17px/22px var(--ios-font);letter-spacing:0;cursor:pointer}
 .ios-dim .ios-btn.is-default{background:var(--ios-blue);color:#fff}.ios-dim .ios-btn.is-destructive{color:var(--ios-red)}.ios-dim .ios-btn.is-clear{background:none;color:var(--ios-blue)}
 .ios-dim .ios-btn:active{opacity:.7}
-.ios-sheet{position:relative;padding:72px 22px 22px;border-radius:38px 38px 58px 58px;text-align:center;animation:ios-up .35s cubic-bezier(.32,.72,0,1)}
+.ios-sheet{position:relative;padding:72px 22px 22px;border-radius:38px 38px 58px 58px;text-align:center;animation:ios-up var(--sheet-in,.5s) var(--sheet-ease,ease) both;will-change:transform}
 .ios-sheet b{font-size:22px;line-height:28px;letter-spacing:0}.ios-sheet p{margin:8px 0 28px;font-size:17px;line-height:22px}
 .ios-sheet__grab{position:absolute;left:50%;top:6px;width:60px;height:4px;margin-left:-30px;border-radius:100px;background:#8888886e}
 .ios-sheet .ios-sheet__x{position:absolute;left:16px;top:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--ios-fill);cursor:pointer}
@@ -232,9 +232,9 @@
 .bb-ring--sima{--ring:1px;--dot:12px}.bb-codes--sima p{font-weight:500}
 
 /* шторка */
-.bb.bb-dim{position:absolute;z-index:30;inset:0;background:var(--background-fader);animation:ios-fade .2s}
+.bb.bb-dim{position:absolute;z-index:30;inset:0;background:var(--background-fader);animation:ios-fade var(--sheet-in,.5s) ease both}
 .bb-dim__back{position:absolute;inset:0}
-.bb-sheet{position:absolute;left:0;right:0;bottom:0;max-height:728px;overflow:hidden;border-radius:var(--rounding-bottom-sheet) var(--rounding-bottom-sheet) 0 0;background:var(--background-base-primary);animation:ios-up .35s cubic-bezier(.32,.72,0,1)}
+.bb-sheet{position:absolute;left:0;right:0;bottom:0;max-height:728px;overflow:hidden;border-radius:var(--rounding-bottom-sheet) var(--rounding-bottom-sheet) 0 0;background:var(--background-base-primary);animation:ios-up var(--sheet-in,.5s) var(--sheet-ease,ease) both;will-change:transform}
 .bb-sheet__grab{display:block;width:32px;height:4px;margin:10px auto;border-radius:99px;background:var(--text-base-tertiary);opacity:.5}
 .bb-sheet header{display:flex;align-items:flex-start;gap:12px;padding:8px 16px}.bb-sheet header>:first-child{flex:1;min-width:0}
 .bb-sheet__x{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:4px 0}
@@ -251,8 +251,22 @@
 .bb-check input:focus-visible+i{outline:2px solid #2a7bf6;outline-offset:2px}.bb-check a{text-decoration:none}
 .bb-field--lg{flex-direction:row;align-items:center;gap:12px;min-height:64px;padding:8px 16px;border-radius:var(--rounding-surfaces)}
 .bb-field--lg .bb-field__in{flex:1;display:flex;flex-direction:column;gap:4px}
+.bb-fields{display:grid;gap:12px}
 .bb-field__x img{opacity:.5}
-.bb-field--lg input{text-transform:uppercase}
+.bb-field__line{position:relative;display:block;height:20px}
+.bb-field--lg input,.bb-field__line em{font:400 16px/20px var(--font);letter-spacing:var(--track-16);text-transform:uppercase}
+.bb-field .bb-field__line em{position:absolute;inset:0;display:flex;white-space:pre;pointer-events:none;color:var(--text-base-secondary)}
+.bb-field__line b{font-weight:400;color:transparent}.bb-field__line s{text-decoration:none}
+.bb-field__line em>*{visibility:hidden}.is-active .bb-field__line em>*,.bb-field:focus-within .bb-field__line em>*{visibility:visible}
+.bb-field__line em i{width:1px;height:20px;margin-right:-1px;background:var(--text-base-primary);animation:bb-blink 1.1s steps(1) infinite}
+.on-device .bb-field__line em i{visibility:hidden!important}
+@keyframes bb-blink{50%{opacity:0}}
+/* пустое поле без курсора: подпись крупная, по центру */
+.bb-field__in>span:first-child{transition:font-size .15s,line-height .15s}
+.bb-field-wrap:not(.is-active) .bb-field:not(:focus-within):has(input:placeholder-shown) .bb-field__in{gap:0}
+.bb-field-wrap:not(.is-active) .bb-field:not(:focus-within):has(input:placeholder-shown) .bb-field__in>span:first-child{font-size:16px;line-height:20px;letter-spacing:var(--track-16)}
+.bb-field-wrap:not(.is-active) .bb-field:not(:focus-within):has(input:placeholder-shown) .bb-field__line{height:0;overflow:hidden}
+.bb-field:has(input:placeholder-shown) .bb-field__x{display:none}
 .bb-field-wrap small{display:block;margin:4px 16px 0;font:400 12px/16px var(--font);color:var(--text-error)}
 .is-error .bb-field{border-color:var(--text-error)}.is-error .bb-field__in span{color:var(--text-error)}
 
@@ -432,6 +446,13 @@ body{display:flex;justify-content:center;align-items:center;gap:64px;background:
 /* переход iOS: новый экран выезжает справа, прежний немного сдвигается */
 .phone .view.is-moving{transition:transform .35s cubic-bezier(.32,.72,0,1)}
 .phone .at-right{transform:translateX(100%)}.phone .at-left{transform:translateX(-30%)}
+/* шторки: плавный подъём с мягким стартом и такое же закрытие; is-wait — ждём картинки, чтобы не дёргалось */
+.phone{--sheet-in:.5s;--sheet-out:.32s;--sheet-ease:cubic-bezier(.4,0,.1,1)}
+.layer.is-wait{visibility:hidden}.layer.is-wait *{animation-play-state:paused!important}
+.layer.is-out .bb-dim,.layer.is-out .ios-dim{animation:sheet-fade var(--sheet-out) ease both}
+.layer.is-out .bb-sheet,.layer.is-out .ios-sheet{animation:sheet-down var(--sheet-out) cubic-bezier(.4,0,.7,.4) both}
+@keyframes sheet-fade{to{opacity:0}}@keyframes sheet-down{to{transform:translateY(105%)}}
+@media (prefers-reduced-motion:reduce){.layer *{animation:none!important}}
 @media (prefers-reduced-motion:reduce){.phone .view.is-moving{transition:none}}
 /* на самом телефоне: без рамки, панели и нарисованных часов; масштаб считает proto.js */
 .on-device,.on-device body{overflow:hidden}.on-device *{touch-action:pan-x pan-y}
@@ -568,7 +589,10 @@ const twoCodes=(step,m,error,label=['Enter the code','Re-enter the code'])=>`<di
 const sheet=({title='',head='',body='',button,later=''})=>`<div class="bb bb-dim"><i class="bb-dim__back" data-sheet="close"></i><div class="bb-sheet" role="dialog" aria-label="${title||button}"><i class="bb-sheet__grab"></i><header>${head||`<h2 class="bb-h1">${title}</h2>`}<button class="bb-sheet__x" data-sheet="close" aria-label="Закрыть">${im('sheet-close')}</button></header>${body}<div class="bb-sheet__actions"><button class="bb-btn" data-sheet="ok">${button}</button>${later?`<button class="bb-btn bb-btn--ghost" data-sheet="later">${later}</button>`:''}</div>${ind}</div></div>`;
 const infoRow=(i,t)=>`<div class="bb-info"><span class="bb-cell__icon bb-cell__icon--box">${im(i)}</span><span>${t}</span></div>`;
 const check=t=>`<label class="bb-check"><input type="checkbox"><i></i><span>${t}</span></label>`;
-const fieldBig=(l,v='',error='',max='')=>`<div class="bb-field-wrap ${error?'is-error':''}"><label class="bb-field bb-field--lg"><span class="bb-field__in"><span>${l}</span><input value="${v}" ${max?`maxlength="${max}"`:''} autocomplete="off" autocapitalize="characters" aria-label="${l}"></span><button class="bb-field__x" aria-label="Очистить">${im('field-clear')}</button><button aria-label="Что это">${im('field-info')}</button></label>${error?`<small role="alert">${error}</small>`:''}</div>`;
+// date:true — цифровая клавиатура, точки ставятся сами, подсказка ДД.ММ.ГГГГ; каретку и остаток подсказки рисует sync
+const DATE='GG.AA.İİİİ';
+const fieldBig=(l,v='',error='',{date=false,info=false,active=false}={})=>`<div class="bb-field-wrap ${error?'is-error':''} ${active?'is-active':''}"><label class="bb-field bb-field--lg"><span class="bb-field__in"><span>${l}</span><span class="bb-field__line"><em aria-hidden="true"><b>${v}</b><i></i><s>${date?DATE.slice(v.length):''}</s></em><input value="${v}" placeholder=" " ${date?`data-mask="date" data-hint="${DATE}" inputmode="numeric" maxlength="10"`:'maxlength="7" autocapitalize="characters"'} autocomplete="off" aria-label="${l}"></span></span><button class="bb-field__x" aria-label="Очистить">${im('field-clear')}</button>${info?`<button aria-label="Что это">${im('field-info')}</button>`:''}</label>${error?`<small role="alert">${error}</small>`:''}</div>`;
+const sync=i=>{const e=i.parentNode.querySelector('em');if(!e)return;e.querySelector('b').textContent=i.value;e.querySelector('s').textContent=(i.dataset.hint||'').slice(i.value.length)};
 // шапка экранов SİMA: «назад» и логотипы
 const simaBar=`${status}<div class="bb-simabar"><button class="bb-round" aria-label="Назад">${im('angle-left')}</button><div>${im('sima-bir')}${im('sima-divider')}${im('sima-logo.png','class="bb-simabar__sima"')}</div></div>`;
 const simaMsg=(icon,h,p,m='')=>`<div class="bb-message bb-message--sima ${m}"><span class="bb-plate">${im(icon)}</span><h2 class="bb-h1">${h}</h2><p>${p}</p></div>`;
@@ -594,7 +618,7 @@ biometrics:o=>`${status}<div class="bb-toolbar bb-toolbar--plain"><button class=
 blocked:o=>`${status}<div class="bb-toolbar bb-toolbar--plain">${back()}</div>${abs('223px',message('bir-sign',o.title||'Telefon blokdadır',o.desc||'Daxil olmağa çalışdığınız telefonun giriş imkanları məhdudlaşdırılıb. Sizə yardım edə bilməyimiz üçün, zəhmət olmasa, 196 Məlumat Mərkəzimizə zəng edin.'))}${bottom(`<div class="bb-actions">${btn(o.button||'196-ya zəng et')}</div>`)}${ind}`,
 'passcode-repeat':o=>`${status}<div class="bb-toolbar">${back(true)}</div>${title(o.title||PASS_T,o.desc??PASS_P)}${abs('298px',twoCodes(2,'',o.error))}${abs('508px',pinpad)}${ind}`,
 'new-phone':o=>`${status}<div class="bb-toolbar bb-toolbar--plain">${back()}</div>${abs('176px',`<div class="bb-message bb-message--person"><span class="bb-face">${im(o.photo||'avatar-khalida.png')}</span><small>${o.name||'Khalida M.'}</small><h2 class="bb-h1">${o.title||"It looks like you're logging in from a new phone"}</h2><p>${o.desc||'Do you want to log in as Khalida?'}</p></div>`)}${bottom(`<div class="bb-actions">${btn(o.button||'Yes, log in as Khalida')}${btn(o.later||"No, I'm a different user",'bb-btn--ghost')}</div>`)}${ind}`,
-fin:o=>`${status}<div class="bb-toolbar"><button class="bb-round bb-round--white" aria-label="Назад">${im('angle-left')}</button></div>${title(o.title||'Məlumatları əlavə edin')}<div style="padding:24px 16px 0">${fieldBig('FİN',o.value,o.error,7)}</div>${bottom(`<div style="padding:0 16px 16px">${btn(o.button||'Davam et')}</div>${window.IOS.keyboard('upper')}`)}`,
+fin:o=>`${status}<div class="bb-toolbar"><button class="bb-round bb-round--white" aria-label="Назад">${im('angle-left')}</button></div>${title(o.title||'Məlumatları əlavə edin')}<div style="padding:24px 16px 0"><div class="bb-fields">${fieldBig('FİN',o.value,o.error,{info:true,active:o.active!=='birth'})}${fieldBig('Doğum tarixi',o.birth,o.birthError,{date:true,active:o.active==='birth'})}</div></div>${bottom(`<div style="padding:0 16px 16px">${btn(o.button||'Davam et')}</div>${o.active==='birth'?keys:window.IOS.keyboard('upper')}`)}`,
 'sima-start':o=>`${simaBar}${mid(56,simaMsg('face-id-outline','Подтвердите личность, чтобы создать цифровую подпись','Эта подпись нужна для подписания документов и подтверждения личности в экосистеме Bir'))}${simaBottom(check('Я даю <a href="#consent">согласие</a> на сбор и обработку моих персональных данных')+btn('Davam et'))}`,
 'sima-tips':o=>`${simaBar}${mid(63,simaMsg('photo-outline','Verify yourself','We need to ensure it’s you to keep your account secure.'))}${o.sheet===false?ind:tipsSheet}`,
 'sima-code':o=>`${simaBar}${title('SİMA İmza kodunu yaradın')}<p class="bb-l1 bb-muted" style="margin:8px 16px 0">Bu kod Bir ekosisteminin daxilində rəqəmsal imzadan istifadə etmək üçün lazımdır</p>${abs('246px',twoCodes(o.step||1,'bb-ring--sima',o.error))}${abs('504px',pinpad.replace('bb-pinpad','bb-pinpad bb-pinpad--sima'))}${ind}`,
@@ -606,6 +630,8 @@ profile:()=>profile,'profile-dark':()=>profile};
 const EN={
 "Məlumatları əlavə edin":"Enter your details",
 "FİN":"FIN",
+"Doğum tarixi":"Date of birth",
+"GG.AA.İİİİ":"DD.MM.YYYY",
 "Davam et":"Continue",
 "Подтвердите личность, чтобы создать цифровую подпись":"Verify your identity to create a digital signature",
 "Эта подпись нужна для подписания документов и подтверждения личности в экосистеме Bir":"This signature will be used to sign documents and verify your identity within the Bir ecosystem",
@@ -697,13 +723,13 @@ const press=(root,d)=>{
 };
 
 const C={'bb-btn':btn('Continue'),'bb-btn--ghost':btn('Later','bb-btn--ghost'),'bb-btn--surface':btn('Log out','bb-btn--surface'),'bb-btn--pill':btn('Bilet al','bb-btn--pill'),'bb-round':`<div style="display:flex;gap:12px">${back(true)}<button class="bb-round bb-round--white" aria-label="Чат">${im('message')}</button>${back()}</div>`,'bb-field':field,'bb-otp':otp,'bb-pin':pin,'bb-alert':alertBox,'bb-message':message('face-id','Face ID login','Activate Face ID for secure and quick access to Birbank app.'),
-'bb-field--lg':fieldBig('FİN','ABC1234'),'bb-ring':twoCodes(2,'bb-ring--sima'),'bb-check':check('Я даю <a href="#consent">согласие</a> на сбор и обработку моих персональных данных'),'bb-sheet':`<div style="position:relative;height:480px;overflow:hidden">${tipsSheet}</div>`,'bb-info':infoRow('tip-sun','Üzünüzün aydın göründüyünə əmin olun'),'bb-simabar':simaBar,
+'bb-field--lg':`<div class="bb-fields">${fieldBig('FİN','ABC1234','',{info:true})}${fieldBig('Doğum tarixi','14.','',{date:true,active:true})}</div>`,'bb-ring':twoCodes(2,'bb-ring--sima'),'bb-check':check('Я даю <a href="#consent">согласие</a> на сбор и обработку моих персональных данных'),'bb-sheet':`<div style="position:relative;height:480px;overflow:hidden">${tipsSheet}</div>`,'bb-info':infoRow('tip-sun','Üzünüzün aydın göründüyünə əmin olun'),'bb-simabar':simaBar,
 'bb-homebar':homebar(true),'bb-balance':balance+points+all,'bb-points':points2,'bb-quick':quickHome,'bb-banner':banner,'bb-services':services,'bb-stories':stories,'bb-tip':tip('Time to bir bonus categories for *December 🎄*'),'bb-product':products,
 'bb-cell':cell('p-sign','Müqavilələrim','Filiallarda imzalamalı müqavilələr və sənədlər','1'),'bb-cell__icon--box':box('m-file','Sənədlərin çatdırılması','Lazım olan sənədləri onlayn sifariş edin'),'bb-tile':tiles,'bb-id':idCard,
 'bb-goods':`<div style="width:165px">${goods}</div>`,'bb-goods--sale':`<div style="width:165px">${sale}</div>`,'bb-loan':`<div style="width:165px">${loan}</div>`,'bb-cat':cats,'bb-offer':offers,'bb-tabs':`<div style="position:relative;height:90px">${tabs(0)}</div>`};
 // ввод с настоящей клавиатуры телефона: приводит значение к виду поля
 const typed=(root,inp)=>{inp.value='+994'+inp.value.replace(/\D/g,'').replace(/^994/,'').slice(0,9);return null};
-return {css:'bb',typed,screen,screens:Object.keys(S),press,components:C,parts:{im,btn,status,ind,back,field:fieldOf,otp,pin,alert:alertOf,keys,pinpad,message,glass,homebar,balance,points,points2,all,quick,quickHome,banner,services,svc,stories,tip,product,products,cell,box,idCard,tiles,goods,sale,loan,cats,cat,offers,tabs,abs,bottom,h3,title,sheet,tipsSheet,infoRow,check,fieldBig,twoCodes},toEn};
+return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,parts:{im,btn,status,ind,back,field:fieldOf,otp,pin,alert:alertOf,keys,pinpad,message,glass,homebar,balance,points,points2,all,quick,quickHome,banner,services,svc,stories,tip,product,products,cell,box,idCard,tiles,goods,sale,loan,cats,cat,offers,tabs,abs,bottom,h3,title,sheet,tipsSheet,infoRow,check,fieldBig,twoCodes},toEn};
 })();
 
 </script>
@@ -731,7 +757,7 @@ window.Proto={start(cfg){
       if(cells){const i=document.createElement('input');i.className='sys-input';i.inputMode='numeric';i.autocomplete='one-time-code';i.setAttribute('aria-label','Code');cells.style.position='relative';cells.append(i)}
       for(const i of el.querySelectorAll('input:not([type=checkbox])'))if(!i.className.includes('sys-input')){const tel=i.value.startsWith('+');if(tel){i.dataset.kind='phone';i.inputMode='tel';i.autocomplete='tel'}else if(drawn?.dataset.iosKb==='number'){i.inputMode='numeric';i.autocomplete='one-time-code'}}
     }else if(el.querySelector('.ios-kb'))for(const i of el.querySelectorAll('input:not([type=checkbox])')){i.readOnly=true;i.dataset.drawn=''}
-    phone.append(el);return {id,el};
+    phone.append(el);if(K.sync)for(const i of el.querySelectorAll('input:not([type=checkbox])'))K.sync(i);return {id,el};
   };
   const shown=()=>{$('#next').textContent=cfg.next?.(top().id,state)||'';$('#note').textContent='';window.ProtoFeedback?.screen(top().id)};
   const slide=(coming,leaving,back,done)=>{
@@ -742,6 +768,7 @@ window.Proto={start(cfg){
     setTimeout(()=>{for(const e of [coming,leaving])e.classList.remove('is-moving','at-left','at-right');done();busy=false},360);
   };
   const api={
+    pick:i=>pick(i),
     get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=t},
     // reset: назад вернуться нельзя; replace: заменить экран без анимации (вкладки, ошибка)
     go(id,{reset=false,replace=false}={}){
@@ -757,20 +784,35 @@ window.Proto={start(cfg){
       document.activeElement?.blur();const old=stack.pop();slide(top().el,old.el,true,()=>old.el.remove());shown();
     },
     // системные окна iOS из native-ds; ответ приходит, когда пользователь нажал кнопку
-    show(html){hide();layer=document.createElement('div');layer.className='layer '+(cfg.dark?'ios-dark':'');layer.innerHTML=html;document.activeElement?.blur();phone.append(layer);return new Promise(r=>layer.done=r)},
+    show(html){hide();layer=document.createElement('div');layer.className='layer '+(cfg.dark?'ios-dark':'');layer.innerHTML=html;document.activeElement?.blur();
+      const l=layer;l.classList.add('is-wait');phone.append(l);
+      // сначала картинки, потом движение: иначе первые кадры подъёма пропадают
+      requestAnimationFrame(async()=>{await Promise.race([Promise.all([...l.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))),wait(300)]);requestAnimationFrame(()=>l.classList.remove('is-wait'))});
+      return new Promise(r=>l.done=r)},
     alert:o=>api.show(IOS.alert(o)), passkeySheet:o=>api.show(IOS.passkeySheet(o)),
     async faceId(){const n=run0;api.show(IOS.face(false));await wait(1100);if(n!==run0)return new Promise(()=>{});layer.innerHTML=IOS.face(true);await wait(500);if(n!==run0)return new Promise(()=>{});hide()},
     notify(o,ms=4000){const d=document.createElement('div');d.className=cfg.dark?'ios-dark':'';d.innerHTML=IOS.notification(o);phone.append(d);setTimeout(()=>d.remove(),ms)}};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const hide=()=>{layer?.remove();layer=null};
   const code=c=>{if(c)setTimeout(()=>cfg.onCode?.[top().id]?.(c,api),180)};
+  // дата ДД.ММ.ГГГГ: точки ставятся сами; при стирании точка уходит вместе с цифрой
+  const date=(v,back)=>{let d=v.replace(/\D/g,'').slice(0,8);if(back&&v.length&&!v.endsWith('.')&&(d.length===2||d.length===4))d=d.slice(0,-1);const s=[d.slice(0,2),d.slice(2,4),d.slice(4)].filter(Boolean).join('.');return !back&&(d.length===2||d.length===4)?s+'.':s};
+  const active=()=>api.q('.is-active input[data-drawn]')||api.q('input[data-drawn]');
+  // несколько полей на экране: нажатие переносит курсор и меняет клавиатуру
+  const pick=i=>{
+    const w=i.closest('.bb-field-wrap');if(!w||w.classList.contains('is-active'))return;
+    api.q('.is-active')?.classList.remove('is-active');w.classList.add('is-active');
+    const kb=api.q('.ios-kb'),t=i.inputMode==='numeric'?'number':'upper';if(kb&&kb.dataset.iosKb!==t){const d=document.createElement('div');d.innerHTML=IOS.keyboard(t);kb.replaceWith(d.firstChild)}
+  };
   // буквенная клавиатура: печатает в поле экрана
   const type=k=>{
-    const kb=k.closest('.ios-kb'),i=api.q('input[data-drawn]');if(!i)return;
+    const kb=k.closest('.ios-kb'),i=active();if(!i)return;
     if(['shift','digits','letters','punct'].includes(k.dataset.key))return IOS.layout(kb,k.dataset.key);
     if(k.dataset.key==='return')return api.note('Return: действия на этом экране нет.');
-    const c=k.dataset.char??(k.dataset.key==='space'?' ':'');
+    const c=k.dataset.char??k.dataset.digit??(k.dataset.key==='space'?' ':'');
     i.value='del'in k.dataset?i.value.slice(0,-1):i.maxLength>0?(i.value+c).slice(0,i.maxLength):i.value+c;
+    if(i.dataset.mask==='date')i.value=date(i.value,'del'in k.dataset);
+    K.sync?.(i);
     i.dispatchEvent(new Event('input',{bubbles:true}));
   };
   const run=a=>typeof a==='function'?a(api):a==='@back'?api.back():api.go(a);
@@ -779,12 +821,17 @@ window.Proto={start(cfg){
     if(e.target.closest('a'))e.preventDefault();
     if(layer){
       const b=e.target.closest('[data-alert],[data-sheet]');if(!b)return;
-      const r=layer.done,v=b.dataset.alert!==undefined?+b.dataset.alert:b.dataset.sheet;hide();return r(v);
+      const l=layer,r=l.done,v=b.dataset.alert!==undefined?+b.dataset.alert:b.dataset.sheet;
+      if(l.matches('.is-out,.is-wait'))return;
+      if(b.dataset.alert!==undefined){hide();return r(v)}
+      // шторка уезжает вниз, и только потом идёт следующий шаг
+      l.classList.add('is-out');setTimeout(()=>{if(layer!==l)return;hide();r(v)},matchMedia('(prefers-reduced-motion:reduce)').matches?0:320);return;
     }
     if(busy)return;
     const key=e.target.closest('[data-digit],[data-del],[data-char],[data-key]'), kb=key?.closest('.ios-kb');
     for(const [sel,act] of Object.entries(cfg.links?.[top().id]||{}))if(e.target.closest(sel))return run(act);
-    if(key)return kb&&kb.dataset.iosKb!=='number'?type(key):code(K.press(top().el,key.dataset.digit));
+    if(key)return kb&&(kb.dataset.iosKb!=='number'||active()?.dataset.mask)?type(key):code(K.press(top().el,key.dataset.digit));
+    if(!device()&&!e.target.closest('button')){const i=e.target.closest('.bb-field')?.querySelector('input[data-drawn]');if(i)return pick(i)}
     if(e.target.closest('[aria-label="Назад"]'))return api.back();
     if(e.target.closest('button,a'))api.note('Эта кнопка в прототипе не работает.');
   });
@@ -795,6 +842,8 @@ window.Proto={start(cfg){
       for(let n=0;n<6;n++)K.press(top().el);for(const x of d)c=K.press(top().el,x);
       if(c)i.value='';return code(c);
     }
+    if(i.dataset.mask==='date'){i.value=date(i.value,e.inputType?.startsWith('delete'));return K.sync?.(i)}
+    if(i.closest('.bb-field--lg'))return K.sync?.(i);
     if(i.inputMode==='tel'||i.inputMode==='numeric')code(K.typed(top().el,i));
   });
   addEventListener('keydown',e=>{
@@ -840,7 +889,7 @@ const scenarios = {
   save: s('Заменить SMS на Face ID', 'Номер, SMS, шторка, passkey сохранён, «Это вы?», SİMA İmza, код входа, главная'),
   later: s('Отказ: «Позже»', 'Шторка закрывается, вход идёт дальше, второй раз не предлагаем'),
   cancel: s('Закрыл системное окно', 'Passkey не создан, вход идёт дальше без ошибки'),
-  other: s('«Это не я»', 'После шторки другой человек вводит свой FIN'),
+  other: s('«Это не я»', 'После шторки другой человек вводит свой FIN и дату рождения'),
   'wrong-code': s('Неверный код из SMS', 'Шторка появляется только после верного кода'),
   blocked: s('Три неверных кода', 'Телефон блокируется, шторки нет')
 };
@@ -909,6 +958,8 @@ const offer = BB.parts.sheet({
 // Шторка поверх экрана SMS. Любой ответ ведёт дальше, к «Это вы?»
 async function offerPasskey(p) {
   p.state.offer = 'later';
+  await wait(250); // последняя цифра успевает появиться до шторки
+  if (p.screen !== 'otp') return;
   if (await p.show(offer) === 'ok') {
     p.state.offer = 'cancel';
     const answer = await p.passkeySheet({ title: 'Save a passkey for birid.az?', text: 'A passkey for “Khalida M.” will be saved in iCloud Keychain and available on all your devices.', button: 'Continue' });
@@ -923,20 +974,34 @@ async function startCheck(p) {
   b.classList.add('is-loading');
   await wait(1000);
   if (!b.isConnected || p.screen !== 'consent') return;
-  p.go('tips', { replace: true });
-  if (await p.show(BB.toEn(BB.parts.tipsSheet)) !== 'ok') return p.go('consent', { replace: true });
+  p.go('tips');
+  await wait(420); // сначала доезжает экран, потом поднимается шторка
+  if (p.screen !== 'tips') return;
+  if (await p.show(BB.toEn(BB.parts.tipsSheet)) !== 'ok') { b.classList.remove('is-loading'); return p.back(); }
   p.go('camera', { replace: true });
   const cam = p.q('.cam');
   await wait(1800);
   if (cam.isConnected) p.go('imza', { reset: true });
 }
 
+const realDate = v => {
+  const [d, m, y] = v.split('.').map(Number), t = new Date(y, m - 1, d);
+  return y >= 1900 && t.getMonth() === m - 1 && t.getDate() === d && t < new Date();
+};
+
 function checkFin(p) {
-  const v = p.q('.bb-field input').value.trim().toUpperCase();
-  p.state.fin = v;
-  p.state.finError = v.length < 5 ? 'FIN must be 5 to 7 characters' : v === '0000000' ? 'Incorrect FIN' : '';
-  if (p.state.finError) return p.go('fin', { replace: true });
-  p.state.other = true; p.go('consent');
+  const s = p.state, v = p.q('.bb-field input').value.trim().toUpperCase(), b = p.q('[data-mask="date"]').value;
+  s.fin = v; s.birth = b;
+  s.finError = v.length < 5 ? 'FIN must be 5 to 7 characters' : v === '0000000' ? 'Incorrect FIN' : '';
+  s.birthError = b.length < 10 ? 'Enter your date of birth' : realDate(b) ? '' : 'Incorrect date of birth';
+  s.active = s.finError || !s.birthError ? 'fin' : 'birth';
+  if (s.finError || s.birthError) return p.go('fin', { replace: true });
+  s.other = true; p.go('consent');
+}
+
+function clear(p, n) {
+  const i = p.q(`.bb-fields>:nth-child(${n}) input`);
+  i.value = ''; BB.sync(i); p.pick(i); i.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 const passkeyNote = s => ({
@@ -949,12 +1014,12 @@ const passkeyNote = s => ({
 
 Proto.start({
   title: 'Birbank: passkey после SMS', kit: BB, first: 'number',
-  state: { phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', other: false, code: '', codeError: '' },
+  state: { phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
   scenarios: {
     save: { name: 'Заменить SMS на Face ID', hint: 'Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите Replace SMS with Face ID, затем Continue.' },
     later: { name: 'Отказ: «Позже»', hint: 'В шторке нажмите Later или крестик. Вход идёт дальше, второй раз шторки нет.' },
     cancel: { name: 'Закрыл системное окно', hint: 'В шторке нажмите Replace SMS with Face ID, а в окне iOS — крестик. Ошибки нет, вход идёт дальше.' },
-    other: { name: '«Это не я»', hint: 'После шторки нажмите No, I’m a different user и введите FIN, например ABC1234. Неверный FIN: 0000000.' },
+    other: { name: '«Это не я»', hint: 'После шторки нажмите No, I’m a different user и введите FIN, например ABC1234, и дату рождения. Неверный FIN: 0000000.' },
     'wrong-code': { name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
     blocked: { name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } }
   },
@@ -963,7 +1028,7 @@ Proto.start({
     otp: s => BB.screen('otp', { ...en, desc: `Enter the code we sent to ${mask(s.phone)}. The code is valid for 3 minutes.`, error: s.attempts < 3 && left(s.attempts) }),
     blocked: () => BB.screen('blocked', en),
     person: () => BB.screen('new-phone', en),
-    fin: s => BB.screen('fin', { ...en, title: 'Enter your FIN', value: s.fin, error: s.finError }),
+    fin: s => BB.screen('fin', { ...en, value: s.fin, error: s.finError, birth: s.birth, birthError: s.birthError, active: s.active }),
     consent: () => BB.screen('sima-start', en).replace('<button class="bb-btn ', '<button disabled class="bb-btn '),
     tips: () => BB.screen('sima-tips', { ...en, sheet: false }),
     camera: () => `<div class="cam bb-dark">${BB.parts.status}<div class="cam__oval"></div><h2 class="bb-h2">Look at the camera</h2><p class="bb-l1 bb-muted">Keep your face inside the oval</p>${BB.parts.ind}</div>`,
@@ -983,12 +1048,13 @@ Proto.start({
       p.state.phone = v; p.go('otp');
     } },
     person: {
-      '.bb-actions .bb-btn--ghost': p => { p.state.fin = p.state.finError = ''; p.go('fin'); },
+      '.bb-actions .bb-btn--ghost': p => { Object.assign(p.state, { fin: '', finError: '', birth: '', birthError: '', active: 'fin' }); p.go('fin'); },
       '.bb-actions .bb-btn': p => { p.state.other = false; p.go('consent'); }
     },
     fin: {
-      '.bb-field__x': p => { p.q('.bb-field input').value = ''; },
-      '.bb-btn, [data-key="return"]': checkFin
+      '.bb-fields>:nth-child(1) .bb-field__x': p => clear(p, 1), '.bb-fields>:nth-child(2) .bb-field__x': p => clear(p, 2),
+      '[data-key="return"]': p => p.pick(p.q('[data-mask="date"]')),
+      '.bb-btn': checkFin
     },
     consent: { '.bb-btn': startCheck },
     imzaFace: {
@@ -1027,8 +1093,8 @@ Proto.start({
     number: 'На телефоне нет passkey, поэтому кнопки «Войти с passkey» нет. После Continue придёт код из SMS.',
     otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
     blocked: 'Дальше только звонок на 196.',
-    person: 'Yes — создание подписи SİMA İmza. No — ввод своего FIN. ' + passkeyNote(s),
-    fin: 'После верного FIN — создание подписи на другого человека. ' + (s.offer === 'saved' ? 'Passkey остался у Khalida: что с ним делать, не решено.' : ''),
+    person: 'Yes — создание подписи SİMA İmza. No — ввод своего FIN и даты рождения. ' + passkeyNote(s),
+    fin: 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.offer === 'saved' ? 'Passkey остался у Khalida: что с ним делать, не решено.' : ''),
     consent: 'Отметьте согласие, тогда Continue станет доступна.',
     tips: 'Start откроет проверку лица.', camera: 'Имитация: камера не включается.',
     imza: 'Код подписи вводится дважды.', imzaFace: 'Обе кнопки ведут дальше.', imzaDone: 'Дальше код входа в Birbank.',
