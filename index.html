@@ -1080,7 +1080,7 @@ const scenarios = {
   has: s('Passkey есть: вход', 'Окно iOS, Face ID, сразу SİMA İmza без «Это вы?», код входа, главная'),
   'has-close': s('Passkey есть: закрыл окно', 'Остаётся кнопка; при входе по номеру шторки нет'),
   'has-off': s('Passkey отключён в Bir ID', 'Экран «больше не работает», вход по номеру, шторка с новым passkey'),
-  'has-new': s('Passkey есть: неверифицированный', 'Окно iOS с «Bir ID» и 3 цифрами номера, Face ID, FIN и дата рождения, SİMA İmza')
+  'has-new': s('Passkey есть: неверифицированный', 'Окно iOS с номером +994******377, Face ID, FIN и дата рождения, SİMA İmza')
 };
 const routes = {};
 
@@ -1194,7 +1194,7 @@ async function offerPasskey(p) {
 // Вход по passkey. Имя видно в окне iOS, поэтому «Это вы?» не спрашиваем (решение 23.12.2026)
 async function signIn(p) {
   const s = p.state;
-  const answer = await p.passkeySheet({ title: 'Sign in with your passkey?', text: `Use Face ID to sign in to birid.az as “${s.verified ? 'Farid M.' : 'Bir ID 567'}”`, button: 'Continue', other: 'Other Options' });
+  const answer = await p.passkeySheet({ title: 'Sign in with your passkey?', text: `Use Face ID to sign in to birid.az as “${s.verified ? 'Farid M.' : '+994******377'}”`, button: 'Continue', other: 'Other Options' });
   if (answer !== 'ok') { s.closed = true; return p.refresh(); } // окно само больше не открывается, остаётся кнопка
   await p.faceId();
   if (s.passkey === 'off') return p.go('off');
@@ -1260,7 +1260,7 @@ Proto.start({
     has: { group: 'Passkey на телефоне есть', name: 'Вход по passkey', hint: 'Окно iOS откроется само. Нажмите Continue: после Face ID сразу подпись SİMA İmza, без номера, SMS и «Это вы?».', state: { passkey: 'has' } },
     'has-close': { group: 'Passkey на телефоне есть', name: 'Закрыл окно passkey', hint: l => `Закройте окно iOS: само оно больше не откроется. Дальше — кнопка «${T[l].face}» или номер и SMS, тогда шторки с предложением нет.`, state: { passkey: 'has' } },
     'has-off': { group: 'Passkey на телефоне есть', name: 'Passkey отключён в Bir ID', hint: l => `В окне iOS нажмите Continue. Затем «${T[l].another}», номер и SMS: шторка предложит сохранить новый passkey.`, state: { passkey: 'off' } },
-    'has-new': { group: 'Passkey на телефоне есть', name: 'Вход неверифицированного', hint: 'Имени ещё нет, поэтому в окне iOS «Bir ID» и 3 последние цифры номера. После Face ID сразу FIN, например ABC1234, и дата рождения.', state: { passkey: 'has', verified: false } }
+    'has-new': { group: 'Passkey на телефоне есть', name: 'Вход неверифицированного', hint: 'Имени ещё нет, поэтому в окне iOS номер +994******377. После Face ID сразу FIN, например ABC1234, и дата рождения.', state: { passkey: 'has', verified: false } }
   },
   // «назад» там, где прошлые экраны стёрты; как в согласованном прототипе: со входа — к номеру, внутри SİMA — на шаг назад
   backTo: { otp: 'number', blocked: 'number', person: 'number', fin: s => s.verified ? 'person' : 'number', consent: s => !s.verified ? 'fin' : s.method === 'passkey' ? 'number' : s.other ? 'fin' : 'person', off: 'number', tips: 'consent', imza: 'consent', imzaFace: 'imza', imzaDone: 'number', passcode: 'number' },
