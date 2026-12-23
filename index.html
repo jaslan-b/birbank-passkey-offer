@@ -1079,7 +1079,8 @@ const scenarios = {
   blocked: s('Три неверных кода', 'Телефон блокируется, шторки нет'),
   has: s('Passkey есть: вход', 'Окно iOS, Face ID, сразу SİMA İmza без «Это вы?», код входа, главная'),
   'has-close': s('Passkey есть: закрыл окно', 'Остаётся кнопка; при входе по номеру шторки нет'),
-  'has-off': s('Passkey отключён в Bir ID', 'Экран «больше не работает», вход по номеру, шторка с новым passkey')
+  'has-off': s('Passkey отключён в Bir ID', 'Экран «больше не работает», вход по номеру, шторка с новым passkey'),
+  'has-new': s('Passkey есть: неверифицированный', 'Окно iOS с «Bir ID» и 3 цифрами номера, Face ID, FIN и дата рождения, SİMA İmza')
 };
 const routes = {};
 
@@ -1193,12 +1194,12 @@ async function offerPasskey(p) {
 // Вход по passkey. Имя видно в окне iOS, поэтому «Это вы?» не спрашиваем (решение 23.12.2026)
 async function signIn(p) {
   const s = p.state;
-  const answer = await p.passkeySheet({ title: 'Sign in with your passkey?', text: 'Use Face ID to sign in to birid.az as “Farid M.”', button: 'Continue', other: 'Other Options' });
+  const answer = await p.passkeySheet({ title: 'Sign in with your passkey?', text: `Use Face ID to sign in to birid.az as “${s.verified ? 'Farid M.' : 'Bir ID 567'}”`, button: 'Continue', other: 'Other Options' });
   if (answer !== 'ok') { s.closed = true; return p.refresh(); } // окно само больше не открывается, остаётся кнопка
   await p.faceId();
   if (s.passkey === 'off') return p.go('off');
   s.method = 'passkey'; s.other = false;
-  p.go('consent', { reset: true });
+  p.go(s.verified ? 'consent' : 'fin', { reset: true }); // неверифицированный: имени нет, сразу FIN и дата рождения
 }
 
 const tips = l => BB.to(BB.parts.tipsSheet, l);
@@ -1231,7 +1232,7 @@ function checkFin(p) {
   s.birthError = b.length < 10 ? 'birthEmpty' : realDate(b) ? '' : 'birthWrong';
   s.active = s.finError || !s.birthError ? 'fin' : 'birth';
   if (s.finError || s.birthError) return p.go('fin', { replace: true });
-  s.other = true; p.go('consent');
+  s.other = s.verified; p.go('consent');
 }
 
 function clear(p, n) {
@@ -1248,7 +1249,7 @@ const passkeyNote = s => {
 Proto.start({
   title: 'Birbank: вход с passkey', kit: BB, first: 'number',
   onStart: p => { if (p.state.passkey !== 'none' && p.screen === 'number') signIn(p); },
-  state: { passkey: 'none', method: 'sms', closed: false, phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
+  state: { verified: true, passkey: 'none', method: 'sms', closed: false, phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
   scenarios: {
     save: { group: 'Passkey на телефоне нет', name: 'Заменить SMS на Face ID', hint: l => `Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите «${T[l].replace}», затем Continue.` },
     later: { group: 'Passkey на телефоне нет', name: 'Отказ: «Позже»', hint: l => `В шторке нажмите «${T[l].later}», крестик или потяните её вниз. Вход идёт дальше, второй раз шторки нет.` },
@@ -1258,10 +1259,11 @@ Proto.start({
     blocked: { group: 'Passkey на телефоне нет', name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } },
     has: { group: 'Passkey на телефоне есть', name: 'Вход по passkey', hint: 'Окно iOS откроется само. Нажмите Continue: после Face ID сразу подпись SİMA İmza, без номера, SMS и «Это вы?».', state: { passkey: 'has' } },
     'has-close': { group: 'Passkey на телефоне есть', name: 'Закрыл окно passkey', hint: l => `Закройте окно iOS: само оно больше не откроется. Дальше — кнопка «${T[l].face}» или номер и SMS, тогда шторки с предложением нет.`, state: { passkey: 'has' } },
-    'has-off': { group: 'Passkey на телефоне есть', name: 'Passkey отключён в Bir ID', hint: l => `В окне iOS нажмите Continue. Затем «${T[l].another}», номер и SMS: шторка предложит сохранить новый passkey.`, state: { passkey: 'off' } }
+    'has-off': { group: 'Passkey на телефоне есть', name: 'Passkey отключён в Bir ID', hint: l => `В окне iOS нажмите Continue. Затем «${T[l].another}», номер и SMS: шторка предложит сохранить новый passkey.`, state: { passkey: 'off' } },
+    'has-new': { group: 'Passkey на телефоне есть', name: 'Вход неверифицированного', hint: 'Имени ещё нет, поэтому в окне iOS «Bir ID» и 3 последние цифры номера. После Face ID сразу FIN, например ABC1234, и дата рождения.', state: { passkey: 'has', verified: false } }
   },
   // «назад» там, где прошлые экраны стёрты; как в согласованном прототипе: со входа — к номеру, внутри SİMA — на шаг назад
-  backTo: { otp: 'number', blocked: 'number', person: 'number', fin: 'person', consent: s => s.method === 'passkey' ? 'number' : s.other ? 'fin' : 'person', off: 'number', tips: 'consent', imza: 'consent', imzaFace: 'imza', imzaDone: 'number', passcode: 'number' },
+  backTo: { otp: 'number', blocked: 'number', person: 'number', fin: s => s.verified ? 'person' : 'number', consent: s => !s.verified ? 'fin' : s.method === 'passkey' ? 'number' : s.other ? 'fin' : 'person', off: 'number', tips: 'consent', imza: 'consent', imzaFace: 'imza', imzaDone: 'number', passcode: 'number' },
   themes: true, langs: ['az', 'en'],
   // где переключателям не мешают кнопки шапки; у SİMA язык слева от логотипов, тема справа
   themeAt: { number: 'right:64px', home: 'top:99px;right:calc(50% - 64px)', bir: 'top:99px;right:calc(50% - 64px);--sw:#ffffff80', camera: false,
@@ -1348,8 +1350,8 @@ Proto.start({
     otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : s.passkey === 'has' ? 'Код подойдёт. Шторки не будет: passkey уже есть.' : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
     blocked: 'Дальше только звонок на 196.',
     person: `«${T[l].yes}…» — создание подписи SİMA İmza. «${T[l].no}…» — ввод своего FIN и даты рождения. ` + passkeyNote(s),
-    fin: 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.passkey === 'has' ? 'Passkey остался у Farid: что с ним делать, не решено.' : ''),
-    consent: (s.method === 'passkey' ? 'Имя уже было в окне passkey, поэтому «Это вы?» не спрашиваем. ' : '') + `Отметьте согласие, тогда «${T[l].go}» станет доступна.`,
+    fin: !s.verified ? 'После верных FIN и даты рождения — создание подписи SİMA İmza.' : 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.passkey === 'has' ? 'Passkey остался у Farid: что с ним делать, не решено.' : ''),
+    consent: (s.method === 'passkey' && s.verified ? 'Имя уже было в окне passkey, поэтому «Это вы?» не спрашиваем. ' : '') + `Отметьте согласие, тогда «${T[l].go}» станет доступна.`,
     tips: `«${T[l].start}» откроет проверку лица.`, camera: 'Имитация: камера не включается.',
     imza: 'Код подписи вводится дважды.', imzaFace: 'Обе кнопки ведут дальше.', imzaDone: 'Дальше код входа в Birbank.',
     passcode: 'Код входа в Birbank вводится дважды.', passcode2: 'Коды должны совпасть.', biometrics: 'Обе кнопки ведут на главную.',
