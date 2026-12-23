@@ -254,7 +254,8 @@
 .theme-switch::after{content:"";position:absolute;inset:-6px}
 .theme-switch i{position:absolute;left:2px;top:2px;width:28px;height:28px;border-radius:50%;background:#fff;color:#151414e6;display:grid;place-items:center;box-shadow:0 1px 3px #0003;transition:transform .2s cubic-bezier(.32,.72,0,1)}
 .theme-switch .moon,.bid-dark .theme-switch .sun{display:none}.bid-dark .theme-switch .moon{display:block}
-body{margin:0;background:var(--background-base-primary);--font-family:"SF Pro Display",-apple-system,Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.bid-dark .theme-switch i{transform:translateX(20px)}
+body{margin:0;--letter-spacing:0;background:var(--background-base-primary);--font-family:"SF Pro Display",-apple-system,Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:1080px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:flex-end;gap:8px;margin-bottom:16px}
 .bid-dark{--sw:#ffffff33}.bid-dark .langs button:not([aria-pressed=true]){color:#ffffffb3}
