@@ -15,6 +15,12 @@
   --surface-base-primary:#ffffff;
   --surface-base-tertiary:#dedbdb;
   --surface-success:#ecfdf0;
+  --surface-error:#fdedec;
+  --surface-warning:#fdf5ec;
+  --surface-tooltip:#151414e6;
+  --surface-skeleton:#15141414;
+  --surface-disabled:#1514140d;
+  --scrim:#151414b3;
   /* элементы */
   --ui-element-brand:#ec3342;
   --ui-element-primary:#2b2929;
@@ -32,6 +38,9 @@
   --text-info:#269add;
   --text-error:#dd3826;
   --text-success:#29a64e;
+  --text-warning:#ed8c1a;
+  --text-disabled:#15141459;
+  --switch-off:#d3d0d0;
   /* линии */
   --border-base-primary:#1514141a;
   --border-base-secondary:#15141433;
@@ -50,6 +59,11 @@
   --surface-base-primary:#2b2929;
   --surface-base-tertiary:#403e3e; /* своё */
   --surface-success:#0e3e1b;
+  --surface-error:#4a1712; /* своё */
+  --surface-warning:#3d2c14; /* своё */
+  --surface-tooltip:#403e3e; /* своё */
+  --surface-skeleton:#ffffff14; /* своё */
+  --surface-disabled:#ffffff0d; /* своё */
   --surface-keyboard:#2c2c2e; /* своё, под клавиатуру iOS */
   --ui-element-primary:#ffffff;
   --ui-element-secondary:#2b2929;
@@ -62,6 +76,8 @@
   --text-base-secondary:#ffffff80;
   --text-on-primary:#151414e6;
   --text-key:#ffffff;
+  --text-disabled:#ffffff59; /* своё */
+  --switch-off:#5a5757; /* своё */
   --border-base-primary:#ffffff1a;
   --border-base-secondary:#ffffff33;
   --border-success:#15642b;
@@ -237,6 +253,51 @@
 .bid-row>button:not(.bid-btn){align-self:flex-start;margin-top:18px}
 .bid-row__text{align-self:flex-start;flex:1;min-width:0;height:59px;border-bottom:1px solid var(--border-base-primary);display:flex;flex-direction:column;gap:2px;padding-top:12px}
 .bid-row:last-child .bid-row__text{border-bottom-color:transparent}
+
+/* веб-профиль: карточки, баннер, окна, уведомления (секция Figma 35934:62000) */
+.bid .bid-btn--44{width:auto;height:44px;padding:0 var(--spacing-4x)}
+.bid .bid-btn--wide{width:330px;margin:0 auto}
+.bid .bid-btn:disabled{cursor:default}
+.bid .bid-btn--timer{background:none;color:var(--text-disabled)}
+.bid-card{padding:16px;border:.5px solid var(--border-base-primary);border-radius:var(--rounding-surfaces);background:var(--surface-base-primary)}
+.bid-itemcard{display:flex;align-items:center;gap:var(--spacing-3x);height:112px}
+.bid-itemcard__pic{align-self:flex-start;flex:none;display:grid;place-items:center;width:44px;height:44px;margin-top:8px;border-radius:var(--rounding-3x);background:var(--ui-element-base-on-surface)}
+.bid-itemcard__text{align-self:flex-start;flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:8px}
+.bid-itemcard__text .bid-p4{white-space:pre-line}
+.bid-warn{color:var(--text-warning)}
+.bid-banner{display:flex;flex-direction:column;gap:var(--spacing-3x);padding:20px;border:.5px solid var(--border-base-primary);border-radius:var(--rounding-surfaces);background:var(--surface-warning)}
+.bid-banner__actions{display:flex;gap:var(--spacing-2x)}
+.bid-masked{filter:blur(2.5px);user-select:none}
+.bid-zero{display:flex;flex-direction:column;align-items:center;gap:var(--spacing-6x);padding:32px 64px;border:.5px solid var(--border-base-primary);border-radius:var(--rounding-surfaces);background:var(--surface-base-primary);text-align:center}
+.bid-zero__pic{position:relative;width:161px;height:96px;margin:0 auto 8px;overflow:hidden;transform:scale(.5)}
+.bid-zero__pic img{position:absolute;left:-8.07%;top:-50.66%;width:114.29%;height:191.81%;max-width:none}
+.bid .bid-service{display:flex;align-items:center;gap:var(--spacing-3x);width:100%;height:68px;text-align:left}
+.bid-service>img:first-child,.bid-service>.bid-partner{flex:none;width:44px;height:44px;border:0;border-radius:var(--rounding-3x)}
+.bid-service__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.bid-line{height:1px;margin:0;border:0;background:var(--border-base-primary);opacity:.5}
+.bid-plain{display:flex;justify-content:space-between;gap:var(--spacing-3x);padding:12px 0}
+.bid .bid-switch{flex:none;width:38px;height:24px;padding:4px;border-radius:var(--rounding-button);background:var(--switch-off);box-shadow:inset 0 0 0 2px var(--border-base-primary);transition:background .15s}
+.bid-switch::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.bid-switch[aria-checked=true]{background:var(--ui-element-brand);box-shadow:none}
+.bid-switch[aria-checked=true]::after{transform:translateX(14px)}
+.bid .bid-crumbs .bid-muted{color:var(--text-base-secondary)}
+.bid-crumbs{display:flex;align-items:center;gap:var(--spacing-2x)}
+.bid-skeleton{padding:2px;border-radius:var(--rounding-surfaces);overflow:hidden}
+.bid-skeleton i{display:block;height:100%;border-radius:4px;background:var(--surface-skeleton)}
+.bid-tooltip{position:relative;width:300px;padding:12px 16px;border-radius:8px;background:var(--surface-tooltip);color:#fff;box-shadow:0 6px 20px #13163c0f}
+.bid-tooltip::after{content:"";position:absolute;left:var(--tail,50%);top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--surface-tooltip);border-bottom:0}
+.bid-popup{display:flex;flex-direction:column;gap:28px;width:456px;max-width:100%;padding:var(--spacing-6x);border-radius:24px;background:var(--background-base-primary)}
+.bid-popup__text{display:flex;flex-direction:column;gap:12px;margin-top:16px;padding-right:44px;white-space:pre-line}
+.bid-actions{display:flex;gap:var(--spacing-3x)}.bid-popup .bid-actions{gap:var(--spacing-2x)}
+.bid .bid-actions .bid-btn{flex:1;width:auto}
+.bid-modal__back{flex:none;width:20px;height:32px}
+.bid .bid-modal .bid-method{display:flex;align-items:center;gap:var(--spacing-4x);width:100%;padding:var(--spacing-4x);border-radius:var(--rounding-surfaces);background:var(--surface-base-primary);text-align:left}
+.bid-method>img:first-child{border-radius:var(--rounding-3x)}
+.bid-field--locked .bid-field__box{border:1px dashed var(--border-base-secondary);background:var(--surface-disabled);cursor:default}
+.bid-result{align-items:center;gap:var(--spacing-4x);width:440px;text-align:center}
+.bid-snack--web{width:400px;border-color:transparent}
+.bid-snack--web p{flex:1}
+.bid-snack--error{background:var(--surface-error)}
 
 /* системная клавиатура (рисуем только на компьютере) */
 

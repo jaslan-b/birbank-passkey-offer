@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Birbank: вход с passkey</title>
+<title>Sign in to Birbank with a passkey</title>
 <style>
 /* Нативные элементы iOS 27, Apple UI Kit. Межбуквенный интервал 0: системный шрифт Apple ставит свой сам. Цвета стекла — итог смешения слоёв Apple на фоне приложения. */
 :root{--ios-font:"SF Pro","SF Pro Text",-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;--ios-kb:#dfe2e5;--ios-kb-edge:#0000000d;--ios-key:#fcfdff;--ios-key-on:#c9ced4;--ios-glyph:#000;--ios-glass:#f7f7f7d9;--ios-edge:#dbdbdb;--ios-text:#000;--ios-fill:#78788029;--ios-blue:#0088ff;--ios-red:#ff383c;--ios-shadow:#00000040}
@@ -827,7 +827,12 @@ return {css:'bb',typed,sync,screen,screens:Object.keys(S),press,components:C,par
 window.Proto={start(cfg){
   const Q='(pointer:coarse) and (max-width:480px),(pointer:coarse) and (max-height:480px)', K=cfg.kit;
   const ids=Object.keys(cfg.scenarios), asked=new URLSearchParams(location.search).get('scenario'), sc=ids.includes(asked)?asked:ids[0];
-  document.body.innerHTML=`<aside class="panel prototype-panel"><h1>${cfg.title}</h1><nav>${ids.filter(i=>!cfg.scenarios[i].hidden).map((i,n,shown)=>`${n&&cfg.scenarios[i].group===cfg.scenarios[shown[n-1]].group?'':`<h2>${cfg.scenarios[i].group||'Сценарии'}</h2>`}<a href="?scenario=${i}" ${i===sc?'aria-current="page"':''}>${cfg.scenarios[i].name}</a>`).join('')}</nav><div><h2>Что проверить</h2><p id="hint"></p></div><div><h2>Что будет дальше</h2><p id="next"></p></div>${cfg.themes?'<button id="theme">Тёмная тема</button>':''}${cfg.langs?'<button id="lang"></button>':''}<button id="reset">Начать заново</button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
+  // Панель говорит на языке прототипа, если есть langs; без langs — по-русски. title, name, hint, note: строка, {en,az} или функция(lang)
+  const UI={ru:{list:'Сценарии',check:'Что проверить',next:'Что будет дальше',dark:'Тёмная тема',light:'Светлая тема',reset:'Начать заново',lang:'Язык',first:'Это первый экран сценария.',back:'Для «назад» на этом экране не указан backTo.',ret:'Return: действия на этом экране нет.',off:'Эта кнопка в прототипе не работает.'},
+    en:{list:'Scenarios',check:'What to try',next:'What happens next',dark:'Dark theme',light:'Light theme',reset:'Start over',lang:'Language',first:'This is the first screen of the scenario.',back:'The back button does not work on this screen.',ret:'Return does nothing on this screen.',off:'This button does not work in the prototype.'},
+    az:{list:'Ssenarilər',check:'Nəyi yoxlamalı',next:'Sonra nə olacaq',dark:'Tünd tema',light:'Açıq tema',reset:'Yenidən başla',lang:'Dil',first:'Bu, ssenarinin ilk ekranıdır.',back:'Bu ekranda «geri» düyməsi işləmir.',ret:'Bu ekranda Return düyməsi heç nə etmir.',off:'Bu düymə prototipdə işləmir.'}};
+  const ui=()=>UI[cfg.langs?lang:'ru']||UI.en, say=v=>typeof v==='function'?v(lang):v&&typeof v==='object'?v[lang]??v.en:v;
+  document.body.innerHTML=`<aside class="panel prototype-panel"><h1 id="title"></h1><nav>${ids.filter(i=>!cfg.scenarios[i].hidden).map((i,n,shown)=>`${n&&cfg.scenarios[i].group===cfg.scenarios[shown[n-1]].group?'':`<h2 data-group="${i}"></h2>`}<a href="?scenario=${i}" data-name="${i}" ${i===sc?'aria-current="page"':''}></a>`).join('')}</nav><div><h2 data-ui="check"></h2><p id="hint"></p></div><div><h2 data-ui="next"></h2><p id="next"></p></div>${cfg.themes?'<button id="theme"></button>':''}${cfg.langs?'<button id="lang"></button>':''}<button id="reset" data-ui="reset"></button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
   const $=s=>document.querySelector(s), phone=$('.phone');
   // тема: переключатель на экране и в панели; выбор помнит браузер, ?theme=dark открывает сразу тёмную
   let dark=!!cfg.dark;
@@ -840,7 +845,7 @@ window.Proto={start(cfg){
     for(const v of phone.querySelectorAll('.view')){v.classList.toggle(K.css+'-dark',dark);v.classList.toggle(K.css+'-light',!dark)}
     for(const l of phone.querySelectorAll('.layer'))for(const c of ['ios-dark',K.css+'-dark'])l.classList.toggle(c,dark);
     document.body.classList.toggle('is-dark',dark);$('.theme-switch')?.setAttribute('aria-checked',dark);
-    const b=$('#theme');if(b)b.textContent=dark?'Светлая тема':'Тёмная тема';
+    const b=$('#theme');if(b)b.textContent=dark?ui().light:ui().dark;
   };
   const setTheme=()=>{dark=!dark;try{localStorage.setItem('proto-theme',dark?'dark':'light')}catch{}paint()};
   const setLang=l=>{
@@ -857,9 +862,14 @@ window.Proto={start(cfg){
     ready?.remove();ready=null;words();shown();
   };
   const words=()=>{
-    document.documentElement.lang=lang;const h=cfg.scenarios[sc].hint;$('#hint').textContent=typeof h==='function'?h(lang):h;
+    document.documentElement.lang=lang;
+    $('#title').textContent=document.title=say(cfg.title);$('#hint').textContent=say(cfg.scenarios[sc].hint)||'';
+    for(const e of document.querySelectorAll('.panel [data-ui]'))e.textContent=ui()[e.dataset.ui];
+    for(const e of document.querySelectorAll('.panel [data-group]'))e.textContent=say(cfg.scenarios[e.dataset.group].group)||ui().list;
+    for(const e of document.querySelectorAll('.panel [data-name]'))e.textContent=say(cfg.scenarios[e.dataset.name].name);
+    const th=$('#theme');if(th)th.textContent=dark?ui().light:ui().dark;
     for(const b of document.querySelectorAll('.langs [data-lang]'))b.setAttribute('aria-pressed',b.dataset.lang===lang);
-    const b=$('#lang'),n=cfg.langs?.[(cfg.langs.indexOf(lang)+1)%cfg.langs.length];if(b){b.dataset.lang=n;b.textContent='Язык: '+n.toUpperCase()}
+    const b=$('#lang'),n=cfg.langs?.[(cfg.langs.indexOf(lang)+1)%cfg.langs.length];if(b){b.dataset.lang=n;b.textContent=ui().lang+': '+n.toUpperCase()}
   };
   let stack=[], state, busy=false, layer=null, run0=0;
   const device=()=>matchMedia(Q).matches;
@@ -946,7 +956,7 @@ window.Proto={start(cfg){
   const api={
     get lang(){return lang}, get screens(){return Object.keys(cfg.screens)}, get first(){return cfg.first},
     pick:i=>pick(i), refresh:()=>{$('#next').textContent=cfg.next?.(top().id,state,lang)||''},
-    get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=t},
+    get state(){return state}, get screen(){return top().id}, q:s=>top().el.querySelector(s), note:t=>{$('#note').textContent=say(t)},
     // reset: прошлые экраны стираются, «назад» ведёт туда, что указано в backTo; replace: заменить экран без анимации (вкладки, ошибка)
     go(id,{reset=false,replace=false}={}){
       const old=top(),now=make(id);
@@ -959,7 +969,7 @@ window.Proto={start(cfg){
     back(){
       if(stack.length<2){
         const t=cfg.backTo?.[top().id],to=typeof t==='function'?t(state):t;
-        if(!to)return api.note(top().id===cfg.first?'Это первый экран сценария.':'Для «назад» на этом экране не указан backTo.');
+        if(!to)return api.note(top().id===cfg.first?ui().first:ui().back);
         stack.unshift(make(to));
       }
       document.activeElement?.blur();const old=stack.pop();slide(top().el,old.el,true,()=>old.el.remove());shown();
@@ -990,7 +1000,7 @@ window.Proto={start(cfg){
   const type=k=>{
     const kb=k.closest('.ios-kb'),i=active();if(!i)return;
     if(['shift','digits','letters','punct'].includes(k.dataset.key))return IOS.layout(kb,k.dataset.key);
-    if(k.dataset.key==='return')return api.note('Return: действия на этом экране нет.');
+    if(k.dataset.key==='return')return api.note(ui().ret);
     const c=k.dataset.char??k.dataset.digit??(k.dataset.key==='space'?' ':'');
     i.value='del'in k.dataset?i.value.slice(0,-1):i.maxLength>0?(i.value+c).slice(0,i.maxLength):i.value+c;
     if(i.dataset.mask==='date')i.value=date(i.value,'del'in k.dataset);
@@ -1015,7 +1025,7 @@ window.Proto={start(cfg){
     if(key)return kb&&(kb.dataset.iosKb!=='number'||active()?.dataset.mask)?type(key):code(K.press(top().el,key.dataset.digit));
     if(!device()&&!e.target.closest('button')){const i=e.target.closest('.bb-field')?.querySelector('input[data-drawn]');if(i)return pick(i)}
     if(e.target.closest('[aria-label="Назад"]'))return api.back();
-    if(e.target.closest('button,a'))api.note('Эта кнопка в прототипе не работает.');
+    if(e.target.closest('button,a'))api.note(ui().off);
   });
   phone.addEventListener('input',e=>{
     const i=e.target;if(i.type==='checkbox'||'drawn'in i.dataset)return;
@@ -1141,7 +1151,7 @@ const T = {
     replace: 'Replace SMS with Face ID', later: 'Later', other: 'No, I’m a different user', yes: 'Yes', no: 'No', go: 'Continue', start: 'Start',
     otp: p => `Enter the code we sent to ${p}. The code is valid for 3 minutes.`,
     left: n => `Incorrect verification code. You have ${n} attempt${n === 1 ? '' : 's'} left.`,
-    finShort: 'finShort', finWrong: 'Incorrect FIN',
+    finShort: 'FIN must be 5 to 7 characters', finWrong: 'Incorrect FIN',
     birthEmpty: 'Enter your date of birth', birthWrong: 'Incorrect date of birth',
     codes: 'Codes don’t match. Please try again.', passcodes: 'Passcodes don’t match. Please try again.',
     offTitle: 'This passkey no longer works',
@@ -1228,7 +1238,7 @@ const realDate = v => {
 function checkFin(p) {
   const s = p.state, v = p.q('.bb-field input').value.trim().toUpperCase(), b = p.q('[data-mask="date"]').value;
   s.fin = v; s.birth = b;
-  s.finError = v.length < 5 ? 'FIN must be 5 to 7 characters' : v === '0000000' ? 'finWrong' : '';
+  s.finError = v.length < 5 ? 'finShort' : v === '0000000' ? 'finWrong' : '';
   s.birthError = b.length < 10 ? 'birthEmpty' : realDate(b) ? '' : 'birthWrong';
   s.active = s.finError || !s.birthError ? 'fin' : 'birth';
   if (s.finError || s.birthError) return p.go('fin', { replace: true });
@@ -1240,27 +1250,92 @@ function clear(p, n) {
   i.value = ''; BB.sync(i); p.pick(i); i.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-const passkeyNote = s => {
-  if (s.other && s.passkey === 'has') return 'Следующий вход: открытый вопрос. Passkey на телефоне привязан к Farid, а вошёл другой человек.';
-  if (s.passkey === 'has') return 'Следующий вход: по passkey, без номера и SMS.';
-  return s.offer ? 'Passkey не создан. Следующий вход: по номеру и SMS, после кода шторка появится снова.' : '';
+// Панель слева: тексты для ревью. AZ — перевод Claude, термины как в scenarios.html
+const P = {
+  en: {
+    noteOther: 'Next login: still an open question. The passkey on this phone belongs to Farid, but another person signed in.',
+    noteHas: 'Next login: with the passkey, no number and no SMS.',
+    noteNone: 'No passkey was created. Next login: number and SMS code, then we show the offer again.',
+    number: l => `There is no passkey on the phone, so there is no “${T[l].face}” button. After “${T[l].go}” you get an SMS code.`,
+    numberOff: 'There is a passkey on the phone, but it is turned off in Bir ID, so it will not work.',
+    numberClosed: 'The iOS window now opens only with the button. If you sign in with your number, there is no offer: you already have a passkey.',
+    numberHas: 'The iOS passkey window opens by itself.',
+    off: l => `“${T[l].another}” takes you back to the number. After the SMS code we offer to save a new passkey.`,
+    otpLast: 'This code will not work either, and the phone will be blocked.', otpBad: 'This code will not work, and you will see an error.',
+    otpHas: 'The code will work. There is no offer: you already have a passkey.',
+    otp: 'The code will work. The passkey offer then opens over this screen.',
+    blocked: 'The only next step is to call 196.',
+    person: l => `“${T[l].yes}…”: create a SİMA İmza signature. “${T[l].no}…”: enter your own FIN and date of birth. `,
+    fin: 'After the correct FIN and date of birth, you create a SİMA İmza signature.',
+    finOther: 'After the correct FIN and date of birth, the signature is created for another person. ',
+    finFarid: 'The passkey still belongs to Farid. What to do with it is not decided yet.',
+    consentName: 'The passkey window already showed the name, so we do not ask “Is this you?”. ',
+    consent: l => `Tick the consent box to enable “${T[l].go}”.`,
+    tips: l => `“${T[l].start}” opens the face check.`, camera: 'This is a simulation: the camera does not turn on.',
+    imza: 'You enter the signature code twice.', imzaFace: 'Both buttons take you to the next step.', imzaDone: 'Next is the Birbank passcode.',
+    passcode: 'You enter the Birbank passcode twice.', passcode2: 'The two passcodes must match.', biometrics: 'Both buttons take you to the home screen.'
+  },
+  az: {
+    noteOther: 'Növbəti giriş: hələ açıq sualdır. Bu telefondakı giriş açarı Faridə aiddir, amma başqa şəxs daxil olub.',
+    noteHas: 'Növbəti giriş: giriş açarı ilə, nömrə və SMS olmadan.',
+    noteNone: 'Giriş açarı yaradılmadı. Növbəti giriş: nömrə və SMS kodu ilə, sonra təklif yenidən görünəcək.',
+    number: l => `Telefonda giriş açarı yoxdur, ona görə «${T[l].face}» düyməsi də yoxdur. «${T[l].go}» düyməsindən sonra SMS kodu gələcək.`,
+    numberOff: 'Telefonda giriş açarı var, amma Bir ID-də söndürülüb, ona görə işləməyəcək.',
+    numberClosed: 'iOS pəncərəsi indi yalnız düymə ilə açılır. Nömrə ilə daxil olsanız, təklif görünməyəcək: giriş açarı artıq var.',
+    numberHas: 'Giriş açarı üçün iOS pəncərəsi özü açılacaq.',
+    off: l => `«${T[l].another}» sizi nömrə ekranına qaytaracaq. SMS kodundan sonra yeni giriş açarı saxlamağı təklif edəcəyik.`,
+    otpLast: 'Bu kod da keçməyəcək və telefon bloklanacaq.', otpBad: 'Bu kod keçməyəcək və xəta görünəcək.',
+    otpHas: 'Kod keçəcək. Təklif görünməyəcək: giriş açarı artıq var.',
+    otp: 'Kod keçəcək. Sonra bu ekranın üzərində giriş açarı təklifi açılacaq.',
+    blocked: 'Bundan sonra yalnız 196 nömrəsinə zəng etmək olar.',
+    person: l => `«${T[l].yes}…»: SİMA İmza yaradılır. «${T[l].no}…»: öz FİN-inizi və doğum tarixinizi daxil edirsiniz. `,
+    fin: 'Düzgün FİN və doğum tarixindən sonra SİMA İmza yaradılır.',
+    finOther: 'Düzgün FİN və doğum tarixindən sonra imza başqa şəxs üçün yaradılır. ',
+    finFarid: 'Giriş açarı hələ də Faridə aiddir. Onunla nə edəcəyimiz hələ qərara alınmayıb.',
+    consentName: 'Giriş açarı pəncərəsində ad artıq göründüyü üçün «Bu sizsiniz?» sualını vermirik. ',
+    consent: l => `«${T[l].go}» düyməsinin aktiv olması üçün razılığı işarələyin.`,
+    tips: l => `«${T[l].start}» üz yoxlamasını açır.`, camera: 'Bu, simulyasiyadır: kamera açılmır.',
+    imza: 'İmza kodu iki dəfə daxil edilir.', imzaFace: 'Hər iki düymə növbəti addıma aparır.', imzaDone: 'Növbəti addım Birbank giriş kodudur.',
+    passcode: 'Birbank giriş kodu iki dəfə daxil edilir.', passcode2: 'Kodlar eyni olmalıdır.', biometrics: 'Hər iki düymə əsas ekrana aparır.'
+  }
 };
+const passkeyNote = (s, l) => s.other && s.passkey === 'has' ? P[l].noteOther : s.passkey === 'has' ? P[l].noteHas : s.offer ? P[l].noteNone : '';
 
 Proto.start({
-  title: 'Birbank: вход с passkey', kit: BB, first: 'number',
+  title: { en: 'Sign in to Birbank with a passkey', az: 'Birbank-a giriş açarı ilə daxil olun' }, kit: BB, first: 'number',
   onStart: p => { if (p.state.passkey !== 'none' && p.screen === 'number') signIn(p); },
   state: { verified: true, passkey: 'none', method: 'sms', closed: false, phone: '', attempts: 3, badCodes: 0, offer: '', fin: '', finError: '', birth: '', birthError: '', active: 'fin', other: false, code: '', codeError: '' },
   scenarios: {
-    save: { name: 'Passkey нет', hint: l => `Введите 9 цифр номера и любые 6 цифр кода. В шторке нажмите «${T[l].replace}», затем Continue.` },
-    later: { hidden: true, name: 'Отказ: «Позже»', hint: l => `В шторке нажмите «${T[l].later}», крестик или потяните её вниз. Вход идёт дальше, второй раз шторки нет.` },
-    cancel: { hidden: true, name: 'Закрыл системное окно', hint: l => `В шторке нажмите «${T[l].replace}», а в окне iOS — крестик. Ошибки нет, вход идёт дальше.` },
-    other: { hidden: true, name: '«Это не я»', hint: l => `После шторки нажмите «${T[l].other}» и введите FIN, например ABC1234, и дату рождения. Неверный FIN: 0000000.` },
-    'wrong-code': { hidden: true, name: 'Неверный код из SMS', hint: 'Первый код не подойдёт. Шторка появится только после второго.', state: { badCodes: 1 } },
-    blocked: { hidden: true, name: 'Три неверных кода', hint: 'Введите код три раза. Телефон блокируется, шторки нет.', state: { badCodes: 3 } },
-    has: { name: 'Passkey есть, верифицирован', hint: 'Окно iOS откроется само. Нажмите Continue: после Face ID сразу подпись SİMA İmza, без номера, SMS и «Это вы?».', state: { passkey: 'has' } },
-    'has-close': { hidden: true, name: 'Закрыл окно passkey', hint: l => `Закройте окно iOS: само оно больше не откроется. Дальше — кнопка «${T[l].face}» или номер и SMS, тогда шторки с предложением нет.`, state: { passkey: 'has' } },
-    'has-off': { hidden: true, name: 'Passkey отключён в Bir ID', hint: l => `В окне iOS нажмите Continue. Затем «${T[l].another}», номер и SMS: шторка предложит сохранить новый passkey.`, state: { passkey: 'off' } },
-    'has-new': { name: 'Passkey есть, не верифицирован', hint: 'Имени ещё нет, поэтому в окне iOS номер +994******377. После Face ID сразу FIN, например ABC1234, и дата рождения.', state: { passkey: 'has', verified: false } }
+    save: { name: { en: 'No passkey', az: 'Giriş açarı yoxdur' }, hint: {
+      en: `Enter any 9 digits of a number and any 6 digits of a code. In the offer, tap “${T.en.replace}”, then Continue.`,
+      az: `Nömrənin istənilən 9 rəqəmini və kodun istənilən 6 rəqəmini daxil edin. Təklifdə «${T.az.replace}», sonra Continue düyməsinə toxunun.` } },
+    later: { hidden: true, name: { en: 'Declined: “Later”', az: 'İmtina: «Sonra»' }, hint: {
+      en: `In the offer, tap “${T.en.later}” or the cross, or pull it down. The login continues and the offer does not appear again.`,
+      az: `Təklifdə «${T.az.later}» və ya bağlama düyməsinə toxunun, yaxud onu aşağı çəkin. Giriş davam edir, təklif təkrar görünmür.` } },
+    cancel: { hidden: true, name: { en: 'Closed the iOS window', az: 'iOS pəncərəsi bağlanıb' }, hint: {
+      en: `In the offer, tap “${T.en.replace}”, then the cross in the iOS window. There is no error and the login continues.`,
+      az: `Təklifdə «${T.az.replace}» düyməsinə, sonra iOS pəncərəsində bağlama düyməsinə toxunun. Xəta yoxdur, giriş davam edir.` } },
+    other: { hidden: true, name: { en: '“This is not me”', az: '«Bu mən deyiləm»' }, hint: {
+      en: `After the offer, tap “${T.en.other}” and enter a FIN, for example ABC1234, and a date of birth. Wrong FIN: 0000000.`,
+      az: `Təklifdən sonra «${T.az.other}» düyməsinə toxunun, FİN (məsələn, ABC1234) və doğum tarixi daxil edin. Yanlış FİN: 0000000.` } },
+    'wrong-code': { hidden: true, name: { en: 'Wrong SMS code', az: 'Yanlış SMS kodu' }, hint: {
+      en: 'The first code will not work. The offer appears only after the second one.',
+      az: 'Birinci kod keçməyəcək. Təklif yalnız ikinci koddan sonra görünəcək.' }, state: { badCodes: 1 } },
+    blocked: { hidden: true, name: { en: 'Three wrong codes', az: 'Üç yanlış kod' }, hint: {
+      en: 'Enter a code three times. The phone is blocked and there is no offer.',
+      az: 'Kodu üç dəfə daxil edin. Telefon bloklanır, təklif görünmür.' }, state: { badCodes: 3 } },
+    has: { name: { en: 'Passkey, verified user', az: 'Giriş açarı var, istifadəçi təsdiqlənib' }, hint: {
+      en: 'The iOS window opens by itself. Tap Continue: after Face ID you go straight to the SİMA İmza signature, with no number, no SMS and no “Is this you?”.',
+      az: 'iOS pəncərəsi özü açılır. Continue düyməsinə toxunun: Face ID-dən sonra nömrə, SMS və «Bu sizsiniz?» sualı olmadan dərhal SİMA İmza açılır.' }, state: { passkey: 'has' } },
+    'has-close': { hidden: true, name: { en: 'Closed the passkey window', az: 'Giriş açarı pəncərəsi bağlanıb' }, hint: {
+      en: `Close the iOS window: it will not open by itself again. Then use “${T.en.face}”, or your number and an SMS code. In that case there is no offer.`,
+      az: `iOS pəncərəsini bağlayın: o, bir daha özü açılmayacaq. Sonra «${T.az.face}» düyməsi və ya nömrə və SMS kodu ilə daxil olun. Bu halda təklif görünmür.` }, state: { passkey: 'has' } },
+    'has-off': { hidden: true, name: { en: 'Passkey turned off in Bir ID', az: 'Giriş açarı Bir ID-də söndürülüb' }, hint: {
+      en: `Tap Continue in the iOS window. Then “${T.en.another}”, your number and an SMS code: we offer to save a new passkey.`,
+      az: `iOS pəncərəsində Continue düyməsinə toxunun. Sonra «${T.az.another}», nömrə və SMS kodu: yeni giriş açarı saxlamağı təklif edirik.` }, state: { passkey: 'off' } },
+    'has-new': { name: { en: 'Passkey, unverified user', az: 'Giriş açarı var, istifadəçi təsdiqlənməyib' }, hint: {
+      en: 'There is no name yet, so the iOS window shows +994******377. After Face ID, enter a FIN, for example ABC1234, and a date of birth.',
+      az: 'Ad hələ yoxdur, ona görə iOS pəncərəsində +994******377 görünür. Face ID-dən sonra FİN (məsələn, ABC1234) və doğum tarixi daxil edin.' }, state: { passkey: 'has', verified: false } }
   },
   // «назад» там, где прошлые экраны стёрты; как в согласованном прототипе: со входа — к номеру, внутри SİMA — на шаг назад
   backTo: { otp: 'number', blocked: 'number', person: 'number', fin: s => s.verified ? 'person' : 'number', consent: s => !s.verified ? 'fin' : s.method === 'passkey' ? 'number' : s.other ? 'fin' : 'person', off: 'number', tips: 'consent', imza: 'consent', imzaFace: 'imza', imzaDone: 'number', passcode: 'number' },
@@ -1292,9 +1367,9 @@ Proto.start({
   links: {
     number: { '.bb-btn:not(.bb-btn--ghost)': p => {
       const v = p.q('.bb-field input').value;
-      if (v.length < 13) return p.note('Введите номер целиком: 9 цифр после +994.');
+      if (v.length < 13) return p.note({ en: 'Enter the full number: 9 digits after +994.', az: 'Nömrəni tam daxil edin: +994-dən sonra 9 rəqəm.' });
       p.state.phone = v; p.state.method = 'sms'; p.go(p.state.attempts ? 'otp' : 'blocked');
-    }, '.bb-btn--ghost': p => p.state.passkey === 'none' ? p.note('Справка о Bir ID в прототипе не собрана.') : signIn(p) },
+    }, '.bb-btn--ghost': p => p.state.passkey === 'none' ? p.note({ en: 'The Bir ID help page is not part of this prototype.', az: 'Bir ID haqqında məlumat səhifəsi bu prototipdə yoxdur.' }) : signIn(p) },
     off: { '.bb-btn': p => p.back() },
     person: {
       '.bb-actions .bb-btn--ghost': p => { Object.assign(p.state, { fin: '', finError: '', birth: '', birthError: '', active: 'fin' }); p.go('fin'); },
@@ -1342,21 +1417,17 @@ Proto.start({
       p.state.codeError = 'passcodes'; p.go('passcode2', { replace: true });
     }
   },
-  next: (id, s, l) => ({
-    number: s.passkey === 'none' ? `На телефоне нет passkey, поэтому кнопки «${T[l].face}» нет. После «${T[l].go}» придёт код из SMS.`
-      : s.passkey === 'off' ? 'Passkey на телефоне есть, но в Bir ID он отключён: вход по нему не пройдёт.'
-      : s.closed || s.offer ? 'Окно iOS откроется только по кнопке. При входе по номеру шторки не будет: passkey уже есть.' : 'Окно iOS с passkey откроется само.',
-    off: `«${T[l].another}» вернёт к номеру. После SMS предложим сохранить новый passkey.`,
-    otp: s.badCodes ? (s.attempts === 1 ? 'Этот код тоже не подойдёт, телефон заблокируется.' : 'Этот код не подойдёт, появится ошибка.') : s.passkey === 'has' ? 'Код подойдёт. Шторки не будет: passkey уже есть.' : 'Код подойдёт. Сразу поверх этого экрана откроется шторка с предложением passkey.',
-    blocked: 'Дальше только звонок на 196.',
-    person: `«${T[l].yes}…» — создание подписи SİMA İmza. «${T[l].no}…» — ввод своего FIN и даты рождения. ` + passkeyNote(s),
-    fin: !s.verified ? 'После верных FIN и даты рождения — создание подписи SİMA İmza.' : 'После верных FIN и даты рождения — создание подписи на другого человека. ' + (s.passkey === 'has' ? 'Passkey остался у Farid: что с ним делать, не решено.' : ''),
-    consent: (s.method === 'passkey' && s.verified ? 'Имя уже было в окне passkey, поэтому «Это вы?» не спрашиваем. ' : '') + `Отметьте согласие, тогда «${T[l].go}» станет доступна.`,
-    tips: `«${T[l].start}» откроет проверку лица.`, camera: 'Имитация: камера не включается.',
-    imza: 'Код подписи вводится дважды.', imzaFace: 'Обе кнопки ведут дальше.', imzaDone: 'Дальше код входа в Birbank.',
-    passcode: 'Код входа в Birbank вводится дважды.', passcode2: 'Коды должны совпасть.', biometrics: 'Обе кнопки ведут на главную.',
-    home: passkeyNote(s), bir: passkeyNote(s)
-  })[id]
+  next: (id, s, l) => {
+    const n = P[l], v = {
+      number: s.passkey === 'none' ? n.number : s.passkey === 'off' ? n.numberOff : s.closed || s.offer ? n.numberClosed : n.numberHas,
+      otp: s.badCodes ? (s.attempts === 1 ? n.otpLast : n.otpBad) : s.passkey === 'has' ? n.otpHas : n.otp,
+      person: n.person(l) + passkeyNote(s, l),
+      fin: !s.verified ? n.fin : n.finOther + (s.passkey === 'has' ? n.finFarid : ''),
+      consent: (s.method === 'passkey' && s.verified ? n.consentName : '') + n.consent(l),
+      home: passkeyNote(s, l), bir: passkeyNote(s, l)
+    }[id] ?? n[id];
+    return typeof v === 'function' ? v(l) : v;
+  }
 });
 
 // Continue доступна только с отмеченным согласием
