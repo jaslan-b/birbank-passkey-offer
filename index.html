@@ -828,9 +828,9 @@ window.Proto={start(cfg){
   const Q='(pointer:coarse) and (max-width:480px),(pointer:coarse) and (max-height:480px)', K=cfg.kit;
   const ids=Object.keys(cfg.scenarios), asked=new URLSearchParams(location.search).get('scenario'), sc=ids.includes(asked)?asked:ids[0];
   // Панель говорит на языке прототипа, если есть langs; без langs — по-русски. title, name, hint, note: строка, {en,az} или функция(lang)
-  const UI={ru:{list:'Сценарии',check:'Что проверить',next:'Что будет дальше',dark:'Тёмная тема',light:'Светлая тема',reset:'Начать заново',lang:'Язык',first:'Это первый экран сценария.',back:'Для «назад» на этом экране не указан backTo.',ret:'Return: действия на этом экране нет.',off:'Эта кнопка в прототипе не работает.'},
-    en:{list:'Scenarios',check:'What to try',next:'What happens next',dark:'Dark theme',light:'Light theme',reset:'Start over',lang:'Language',first:'This is the first screen of the scenario.',back:'The back button does not work on this screen.',ret:'Return does nothing on this screen.',off:'This button does not work in the prototype.'},
-    az:{list:'Ssenarilər',check:'Nəyi yoxlamalı',next:'Sonra nə olacaq',dark:'Tünd tema',light:'Açıq tema',reset:'Yenidən başla',lang:'Dil',first:'Bu, ssenarinin ilk ekranıdır.',back:'Bu ekranda «geri» düyməsi işləmir.',ret:'Bu ekranda Return düyməsi heç nə etmir.',off:'Bu düymə prototipdə işləmir.'}};
+  const UI={ru:{list:'Сценарии',check:'Что проверить',next:'Что будет дальше',dark:'Тёмная тема',light:'Светлая тема',reset:'Начать заново',lang:'Язык',first:'Это первый экран сценария.',back:'Для «назад» на этом экране не указан backTo.',buzz:'Телефон вибрирует: вход выполнен.',ret:'Return: действия на этом экране нет.',off:'Эта кнопка в прототипе не работает.'},
+    en:{list:'Scenarios',check:'What to try',next:'What happens next',dark:'Dark theme',light:'Light theme',reset:'Start over',lang:'Language',first:'This is the first screen of the scenario.',back:'The back button does not work on this screen.',buzz:'The phone vibrates here: signed in.',ret:'Return does nothing on this screen.',off:'This button does not work in the prototype.'},
+    az:{list:'Ssenarilər',check:'Nəyi yoxlamalı',next:'Sonra nə olacaq',dark:'Tünd tema',light:'Açıq tema',reset:'Yenidən başla',lang:'Dil',first:'Bu, ssenarinin ilk ekranıdır.',back:'Bu ekranda «geri» düyməsi işləmir.',buzz:'Bu anda telefon titrəyir: uğurlu giriş.',ret:'Bu ekranda Return düyməsi heç nə etmir.',off:'Bu düymə prototipdə işləmir.'}};
   const ui=()=>UI[cfg.langs?lang:'ru']||UI.en, say=v=>typeof v==='function'?v(lang):v&&typeof v==='object'?v[lang]??v.en:v;
   document.body.innerHTML=`<aside class="panel prototype-panel"><h1 id="title"></h1><nav>${ids.filter(i=>!cfg.scenarios[i].hidden).map((i,n,shown)=>`${n&&cfg.scenarios[i].group===cfg.scenarios[shown[n-1]].group?'':`<h2 data-group="${i}"></h2>`}<a href="?scenario=${i}" data-name="${i}" ${i===sc?'aria-current="page"':''}></a>`).join('')}</nav><div><h2 data-ui="check"></h2><p id="hint"></p></div><div><h2 data-ui="next"></h2><p id="next"></p></div>${cfg.themes?'<button id="theme"></button>':''}${cfg.langs?'<button id="lang"></button>':''}<button id="reset" data-ui="reset"></button><p class="is-note" id="note" role="status"></p></aside><main class="phone"></main>`;
   const $=s=>document.querySelector(s), phone=$('.phone');
@@ -983,6 +983,8 @@ window.Proto={start(cfg){
     },
     alert:o=>api.show(IOS.alert(o)), passkeySheet:o=>api.show(IOS.passkeySheet(o)),
     async faceId(){const n=run0;api.show(IOS.face(false));await wait(1100);if(n!==run0)return new Promise(()=>{});layer.innerHTML=IOS.face(true);await wait(500);if(n!==run0)return new Promise(()=>{});hide()},
+    // виброотклик «успех»: два коротких толчка. Safari на iPhone вибрацию сайтам не даёт, там остаётся только подпись в панели
+    success(){try{navigator.vibrate?.([30,80,50])}catch{}$('#note').textContent=ui().buzz},
     notify(o,ms=4000){const d=document.createElement('div');d.className=dark?'ios-dark':'';d.innerHTML=IOS.notification(o);phone.append(d);setTimeout(()=>d.remove(),ms)}};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const hide=()=>{layer?.remove();layer=null;moving=false};
@@ -1210,6 +1212,7 @@ async function signIn(p) {
   if (s.passkey === 'off') return p.go('off');
   s.method = 'passkey'; s.other = false;
   p.go(s.verified ? 'consent' : 'fin', { reset: true }); // неверифицированный: имени нет, сразу FIN и дата рождения
+  p.success(); // вибрация только после успешного входа: отключённый passkey и закрытое окно выходят раньше
 }
 
 const tips = l => BB.to(BB.parts.tipsSheet, l);
